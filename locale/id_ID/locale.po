@@ -1,0 +1,322 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.themes.saffron.name"
+msgstr "Saffron"
+
+msgid "plugins.themes.saffron.description"
+msgstr "Tema jurnal cerah dengan gradasi oranye-merah, bagian hero, kotak call for papers, ubin tautan cepat, dan bagian langkah publikasi."
+
+msgid "plugins.themes.saffron.option.primaryColor"
+msgstr "Warna utama"
+
+msgid "plugins.themes.saffron.option.primaryColor.description"
+msgstr "Warna awal gradasi, dipakai untuk tombol, ikon, dan sorotan."
+
+msgid "plugins.themes.saffron.option.accentColor"
+msgstr "Warna akhir gradasi"
+
+msgid "plugins.themes.saffron.option.accentColor.description"
+msgstr "Warna akhir gradasi pada tombol dan judul jurnal."
+
+msgid "plugins.themes.saffron.option.footerColor"
+msgstr "Warna footer"
+
+msgid "plugins.themes.saffron.option.topbarText"
+msgstr "Teks top bar"
+
+msgid "plugins.themes.saffron.option.topbarText.description"
+msgstr "Satu baris singkat di bar tipis di atas menu, misalnya \"Jurnal multidisiplin, peer-reviewed, akses terbuka\". Kosongkan untuk menampilkan ISSN."
+
+msgid "plugins.themes.saffron.option.heroTagline"
+msgstr "Tagline beranda"
+
+msgid "plugins.themes.saffron.option.heroTagline.description"
+msgstr "Tampil di bawah judul jurnal di beranda."
+
+msgid "plugins.themes.saffron.option.heroInfo"
+msgstr "Baris informasi beranda"
+
+msgid "plugins.themes.saffron.option.heroInfo.description"
+msgstr "Misalnya \"e-ISSN 0000-0000 | Terbit setiap bulan | DOI Crossref\". Kosongkan untuk menampilkan ISSN dari pengaturan jurnal."
+
+msgid "plugins.themes.saffron.option.cfpTitle"
+msgstr "Call for papers: judul"
+
+msgid "plugins.themes.saffron.option.cfpTitle.description"
+msgstr "Misalnya \"Call for Papers - Vol. 5 No. 1 (2027)\"."
+
+msgid "plugins.themes.saffron.option.cfpText"
+msgstr "Call for papers: teks"
+
+msgid "plugins.themes.saffron.option.cfpText.description"
+msgstr "Isi kotak call for papers di beranda. HTML sederhana boleh dipakai."
+
+msgid "plugins.themes.saffron.option.cfpUrl"
+msgstr "Call for papers: tautan"
+
+msgid "plugins.themes.saffron.option.cfpUrl.description"
+msgstr "Halaman tujuan tautan \"Call for Papers\", misalnya sebuah pengumuman. Kosongkan untuk mengarah ke halaman pengumuman."
+
+msgid "plugins.themes.saffron.option.journalInfo"
+msgstr "Daftar informasi jurnal"
+
+msgid "plugins.themes.saffron.option.journalInfo.description"
+msgstr "Satu butir per baris, ditulis \"Label: Isi\", misalnya \"Frekuensi: 12 kali setahun\". Kosongkan untuk mengambil data dari pengaturan jurnal (judul, ISSN, penerbit, email)."
+
+msgid "plugins.themes.saffron.option.indexingLogos"
+msgstr "Logo pengindeks"
+
+msgid "plugins.themes.saffron.option.indexingLogos.description"
+msgstr "Satu logo per baris, ditulis \"URL gambar | URL tautan | nama\". Unggah gambarnya lebih dulu. Logo akan bergulir di atas footer."
+
+msgid "plugins.themes.saffron.option.sintaUrl"
+msgstr "URL profil SINTA"
+
+msgid "plugins.themes.saffron.option.sintaUrl.description"
+msgstr "Tautan ke profil jurnal di SINTA, misalnya https://sinta.kemdiktisaintek.go.id/journals/profile/1234. Isi ini (atau tautan sertifikat) agar menu \"Akreditasi SINTA\" tampil di header."
+
+msgid "plugins.themes.saffron.option.sintaGrade"
+msgstr "Peringkat SINTA"
+
+msgid "plugins.themes.saffron.option.sintaGrade.description"
+msgstr "Tampil sebagai lencana di samping menu."
+
+msgid "plugins.themes.saffron.option.sintaGrade.none"
+msgstr "Tidak ditampilkan"
+
+msgid "plugins.themes.saffron.option.sintaCertificateUrl"
+msgstr "URL sertifikat akreditasi"
+
+msgid "plugins.themes.saffron.option.sintaCertificateUrl.description"
+msgstr "Tautan ke sertifikat akreditasi, misalnya file PDF yang diunggah ke jurnal."
+
+msgid "plugins.themes.saffron.option.sintaLogoUrl"
+msgstr "URL gambar logo atau lencana SINTA"
+
+msgid "plugins.themes.saffron.option.sintaLogoUrl.description"
+msgstr "Opsional. Unggah logo SINTA atau lencana akreditasi jurnal lebih dulu, lalu tempel URL-nya di sini. Gambar tampil di hero beranda. Kosongkan untuk menampilkan lencana bawaan berisi peringkat."
+
+msgid "plugins.themes.saffron.sinta.indexed"
+msgstr "Terindeks di SINTA"
+
+msgid "plugins.themes.saffron.option.sintaDecree"
+msgstr "SK akreditasi"
+
+msgid "plugins.themes.saffron.option.sintaDecree.description"
+msgstr "Misalnya \"SK No. 10/C/C3/DT.05.00/2025, berlaku 2024-2028\". Tampil di dalam menu."
+
+msgid "plugins.themes.saffron.sinta.menu"
+msgstr "Akreditasi SINTA"
+
+msgid "plugins.themes.saffron.sinta.accredited"
+msgstr "Terakreditasi SINTA {$grade}"
+
+msgid "plugins.themes.saffron.sinta.profile"
+msgstr "Profil jurnal di SINTA"
+
+msgid "plugins.themes.saffron.sinta.certificate"
+msgstr "Sertifikat akreditasi"
+
+msgid "plugins.themes.saffron.option.whatsappNumber"
+msgstr "Nomor WhatsApp"
+
+msgid "plugins.themes.saffron.option.whatsappNumber.description"
+msgstr "Nomor dengan kode negara, misalnya 6281234567890. Menampilkan tombol WhatsApp melayang. Kosongkan untuk menyembunyikan."
+
+msgid "plugins.themes.saffron.option.socialFacebook"
+msgstr "URL halaman Facebook"
+
+msgid "plugins.themes.saffron.option.socialInstagram"
+msgstr "URL Instagram"
+
+msgid "plugins.themes.saffron.option.socialX"
+msgstr "URL X (Twitter)"
+
+msgid "plugins.themes.saffron.option.socialLinkedin"
+msgstr "URL LinkedIn"
+
+msgid "plugins.themes.saffron.option.socialYoutube"
+msgstr "URL YouTube"
+
+msgid "plugins.themes.saffron.option.homeSections"
+msgstr "Bagian beranda"
+
+msgid "plugins.themes.saffron.option.homeSections.description"
+msgstr "Pilih bagian yang tampil di beranda jurnal."
+
+msgid "plugins.themes.saffron.option.section.features"
+msgstr "Sorotan (empat butir di bawah judul)"
+
+msgid "plugins.themes.saffron.option.section.about"
+msgstr "Tentang jurnal dan informasi jurnal"
+
+msgid "plugins.themes.saffron.option.section.cfp"
+msgstr "Kotak call for papers"
+
+msgid "plugins.themes.saffron.option.section.tiles"
+msgstr "Ubin tautan cepat"
+
+msgid "plugins.themes.saffron.option.section.procedure"
+msgstr "Prosedur publikasi (empat langkah)"
+
+msgid "plugins.themes.saffron.option.section.announcements"
+msgstr "Pengumuman"
+
+msgid "plugins.themes.saffron.option.section.issue"
+msgstr "Terbitan terkini"
+
+msgid "plugins.themes.saffron.option.section.blocks"
+msgstr "Blok sidebar (tampil sebagai kartu di bawah konten)"
+
+msgid "plugins.themes.saffron.section.features"
+msgstr "Sorotan"
+
+msgid "plugins.themes.saffron.section.tiles"
+msgstr "Tautan cepat"
+
+msgid "plugins.themes.saffron.submitPaper"
+msgstr "Kirim Naskah"
+
+msgid "plugins.themes.saffron.callForPapers"
+msgstr "Call for Papers"
+
+msgid "plugins.themes.saffron.search"
+msgstr "Cari"
+
+msgid "plugins.themes.saffron.menu"
+msgstr "Menu"
+
+msgid "plugins.themes.saffron.toggleSubmenu"
+msgstr "Tampilkan submenu"
+
+msgid "plugins.themes.saffron.aboutJournal"
+msgstr "Tentang Jurnal"
+
+msgid "plugins.themes.saffron.journalInformation"
+msgstr "Informasi Jurnal"
+
+msgid "plugins.themes.saffron.readMore"
+msgstr "Selengkapnya"
+
+msgid "plugins.themes.saffron.feature.peerReview"
+msgstr "Jurnal Peer-Reviewed & Refereed"
+
+msgid "plugins.themes.saffron.feature.openAccess"
+msgstr "Akses Terbuka untuk Semua Pembaca"
+
+msgid "plugins.themes.saffron.feature.editorial"
+msgstr "Dewan Redaksi"
+
+msgid "plugins.themes.saffron.feature.guidelines"
+msgstr "Pedoman Penulis"
+
+msgid "plugins.themes.saffron.cfp.defaultText"
+msgstr "Kami mengundang peneliti, akademisi, dan praktisi untuk mengirimkan artikel hasil penelitian dan kajian yang orisinal. Setiap naskah melalui proses peer review sebelum diterbitkan."
+
+msgid "plugins.themes.saffron.procedure.title"
+msgstr "Prosedur Publikasi"
+
+msgid "plugins.themes.saffron.procedure.subtitle"
+msgstr "Ikuti langkah-langkah berikut untuk menerbitkan artikel Anda."
+
+msgid "plugins.themes.saffron.step1.title"
+msgstr "Kirim Naskah"
+
+msgid "plugins.themes.saffron.step1.text"
+msgstr "Siapkan naskah sesuai templat jurnal, lalu kirimkan secara daring."
+
+msgid "plugins.themes.saffron.step2.title"
+msgstr "Peer Review"
+
+msgid "plugins.themes.saffron.step2.text"
+msgstr "Editor dan reviewer menilai naskah Anda. Keputusan dikirim melalui email."
+
+msgid "plugins.themes.saffron.step3.title"
+msgstr "Revisi & Penerimaan"
+
+msgid "plugins.themes.saffron.step3.text"
+msgstr "Perbaiki naskah sesuai komentar reviewer dan pantau prosesnya di dasbor Anda."
+
+msgid "plugins.themes.saffron.step3.link"
+msgstr "Masuk untuk memantau"
+
+msgid "plugins.themes.saffron.step4.title"
+msgstr "Publikasi"
+
+msgid "plugins.themes.saffron.step4.text"
+msgstr "Artikel yang diterima disunting, ditata letak, lalu diterbitkan dalam satu terbitan."
+
+msgid "plugins.themes.saffron.allAnnouncements"
+msgstr "Semua pengumuman"
+
+msgid "plugins.themes.saffron.viewAllIssues"
+msgstr "Lihat semua terbitan"
+
+msgid "plugins.themes.saffron.indexedIn"
+msgstr "Terindeks di"
+
+msgid "plugins.themes.saffron.footer.journal"
+msgstr "Jurnal"
+
+msgid "plugins.themes.saffron.footer.authors"
+msgstr "Untuk Penulis"
+
+msgid "plugins.themes.saffron.link.about"
+msgstr "Tentang Jurnal"
+
+msgid "plugins.themes.saffron.link.editorialTeam"
+msgstr "Dewan Redaksi"
+
+msgid "plugins.themes.saffron.link.currentIssue"
+msgstr "Terbitan Terkini"
+
+msgid "plugins.themes.saffron.link.archives"
+msgstr "Arsip"
+
+msgid "plugins.themes.saffron.link.announcements"
+msgstr "Pengumuman"
+
+msgid "plugins.themes.saffron.link.submissions"
+msgstr "Pengiriman Naskah"
+
+msgid "plugins.themes.saffron.link.guidelines"
+msgstr "Pedoman Penulis"
+
+msgid "plugins.themes.saffron.link.copyright"
+msgstr "Pernyataan Hak Cipta"
+
+msgid "plugins.themes.saffron.link.privacy"
+msgstr "Pernyataan Privasi"
+
+msgid "plugins.themes.saffron.link.contact"
+msgstr "Kontak"
+
+msgid "plugins.themes.saffron.info.title"
+msgstr "Judul jurnal"
+
+msgid "plugins.themes.saffron.info.abbreviation"
+msgstr "Singkatan"
+
+msgid "plugins.themes.saffron.info.onlineIssn"
+msgstr "ISSN online"
+
+msgid "plugins.themes.saffron.info.printIssn"
+msgstr "ISSN cetak"
+
+msgid "plugins.themes.saffron.info.publisher"
+msgstr "Penerbit"
+
+msgid "plugins.themes.saffron.info.email"
+msgstr "Email"
+
+msgid "plugins.themes.saffron.whatsapp"
+msgstr "Chat lewat WhatsApp"
+
+msgid "plugins.themes.saffron.backToTop"
+msgstr "Kembali ke atas"

@@ -1,0 +1,322 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.themes.saffron.name"
+msgstr "Saffron"
+
+msgid "plugins.themes.saffron.description"
+msgstr "A bright journal theme with an orange-red gradient, a hero section, a call-for-papers box, quick-link tiles and a publication-steps section."
+
+msgid "plugins.themes.saffron.option.primaryColor"
+msgstr "Primary colour"
+
+msgid "plugins.themes.saffron.option.primaryColor.description"
+msgstr "Start colour of the gradient, used for buttons, icons and highlights."
+
+msgid "plugins.themes.saffron.option.accentColor"
+msgstr "Gradient end colour"
+
+msgid "plugins.themes.saffron.option.accentColor.description"
+msgstr "End colour of the gradient on buttons and the journal title."
+
+msgid "plugins.themes.saffron.option.footerColor"
+msgstr "Footer colour"
+
+msgid "plugins.themes.saffron.option.topbarText"
+msgstr "Top bar text"
+
+msgid "plugins.themes.saffron.option.topbarText.description"
+msgstr "Short line shown in the thin bar above the menu, e.g. \"Peer-reviewed, open access, multidisciplinary journal\". Leave empty to show the ISSN."
+
+msgid "plugins.themes.saffron.option.heroTagline"
+msgstr "Homepage tagline"
+
+msgid "plugins.themes.saffron.option.heroTagline.description"
+msgstr "Shown under the journal title on the homepage."
+
+msgid "plugins.themes.saffron.option.heroInfo"
+msgstr "Homepage information line"
+
+msgid "plugins.themes.saffron.option.heroInfo.description"
+msgstr "E.g. \"e-ISSN 0000-0000 | Published monthly | Crossref DOI\". Leave empty to show the ISSN from the journal settings."
+
+msgid "plugins.themes.saffron.option.cfpTitle"
+msgstr "Call for papers: title"
+
+msgid "plugins.themes.saffron.option.cfpTitle.description"
+msgstr "E.g. \"Call for Papers - Vol. 5 No. 1 (2027)\"."
+
+msgid "plugins.themes.saffron.option.cfpText"
+msgstr "Call for papers: text"
+
+msgid "plugins.themes.saffron.option.cfpText.description"
+msgstr "Text of the call-for-papers box on the homepage. Simple HTML is allowed."
+
+msgid "plugins.themes.saffron.option.cfpUrl"
+msgstr "Call for papers: link"
+
+msgid "plugins.themes.saffron.option.cfpUrl.description"
+msgstr "Page the \"Call for Papers\" links point to, e.g. an announcement. Leave empty to link to the announcements page."
+
+msgid "plugins.themes.saffron.option.journalInfo"
+msgstr "Journal information list"
+
+msgid "plugins.themes.saffron.option.journalInfo.description"
+msgstr "One item per line, written as \"Label: Value\", e.g. \"Frequency: 12 issues per year\". Leave empty to build the list from the journal settings (title, ISSN, publisher, email)."
+
+msgid "plugins.themes.saffron.option.indexingLogos"
+msgstr "Indexing logos"
+
+msgid "plugins.themes.saffron.option.indexingLogos.description"
+msgstr "One logo per line, written as \"image URL | link URL | name\". Upload the images first, for example under Website > Setup > Information or with the file manager. The logos scroll above the footer."
+
+msgid "plugins.themes.saffron.option.sintaUrl"
+msgstr "SINTA profile URL"
+
+msgid "plugins.themes.saffron.option.sintaUrl.description"
+msgstr "Link to the journal profile on SINTA, e.g. https://sinta.kemdiktisaintek.go.id/journals/profile/1234. Fill this in (or the certificate link) to show the \"SINTA Accreditation\" menu in the header."
+
+msgid "plugins.themes.saffron.option.sintaGrade"
+msgstr "SINTA grade"
+
+msgid "plugins.themes.saffron.option.sintaGrade.description"
+msgstr "Shown as a badge next to the menu."
+
+msgid "plugins.themes.saffron.option.sintaGrade.none"
+msgstr "Not shown"
+
+msgid "plugins.themes.saffron.option.sintaCertificateUrl"
+msgstr "Accreditation certificate URL"
+
+msgid "plugins.themes.saffron.option.sintaCertificateUrl.description"
+msgstr "Link to the accreditation certificate, e.g. a PDF uploaded to the journal."
+
+msgid "plugins.themes.saffron.option.sintaLogoUrl"
+msgstr "SINTA logo or badge image URL"
+
+msgid "plugins.themes.saffron.option.sintaLogoUrl.description"
+msgstr "Optional. Upload the SINTA logo or your accreditation badge first, then paste its URL here. It is shown in the homepage hero. Leave empty to show a built-in badge with the grade."
+
+msgid "plugins.themes.saffron.sinta.indexed"
+msgstr "Indexed in SINTA"
+
+msgid "plugins.themes.saffron.option.sintaDecree"
+msgstr "Accreditation decree"
+
+msgid "plugins.themes.saffron.option.sintaDecree.description"
+msgstr "E.g. \"Decree No. 10/C/C3/DT.05.00/2025, valid 2024-2028\". Shown in the menu."
+
+msgid "plugins.themes.saffron.sinta.menu"
+msgstr "SINTA Accreditation"
+
+msgid "plugins.themes.saffron.sinta.accredited"
+msgstr "Accredited SINTA {$grade}"
+
+msgid "plugins.themes.saffron.sinta.profile"
+msgstr "Journal profile on SINTA"
+
+msgid "plugins.themes.saffron.sinta.certificate"
+msgstr "Accreditation certificate"
+
+msgid "plugins.themes.saffron.option.whatsappNumber"
+msgstr "WhatsApp number"
+
+msgid "plugins.themes.saffron.option.whatsappNumber.description"
+msgstr "Number with country code, e.g. 6281234567890. Shows a floating WhatsApp button. Leave empty to hide it."
+
+msgid "plugins.themes.saffron.option.socialFacebook"
+msgstr "Facebook page URL"
+
+msgid "plugins.themes.saffron.option.socialInstagram"
+msgstr "Instagram URL"
+
+msgid "plugins.themes.saffron.option.socialX"
+msgstr "X (Twitter) URL"
+
+msgid "plugins.themes.saffron.option.socialLinkedin"
+msgstr "LinkedIn URL"
+
+msgid "plugins.themes.saffron.option.socialYoutube"
+msgstr "YouTube URL"
+
+msgid "plugins.themes.saffron.option.homeSections"
+msgstr "Homepage sections"
+
+msgid "plugins.themes.saffron.option.homeSections.description"
+msgstr "Choose which sections appear on the journal homepage."
+
+msgid "plugins.themes.saffron.option.section.features"
+msgstr "Highlights (four items under the title)"
+
+msgid "plugins.themes.saffron.option.section.about"
+msgstr "About the journal and journal information"
+
+msgid "plugins.themes.saffron.option.section.cfp"
+msgstr "Call for papers box"
+
+msgid "plugins.themes.saffron.option.section.tiles"
+msgstr "Quick-link tiles"
+
+msgid "plugins.themes.saffron.option.section.procedure"
+msgstr "Publication procedure (four steps)"
+
+msgid "plugins.themes.saffron.option.section.announcements"
+msgstr "Announcements"
+
+msgid "plugins.themes.saffron.option.section.issue"
+msgstr "Current issue"
+
+msgid "plugins.themes.saffron.option.section.blocks"
+msgstr "Sidebar blocks (shown as cards under the content)"
+
+msgid "plugins.themes.saffron.section.features"
+msgstr "Highlights"
+
+msgid "plugins.themes.saffron.section.tiles"
+msgstr "Quick links"
+
+msgid "plugins.themes.saffron.submitPaper"
+msgstr "Submit Paper"
+
+msgid "plugins.themes.saffron.callForPapers"
+msgstr "Call for Papers"
+
+msgid "plugins.themes.saffron.search"
+msgstr "Search"
+
+msgid "plugins.themes.saffron.menu"
+msgstr "Menu"
+
+msgid "plugins.themes.saffron.toggleSubmenu"
+msgstr "Show submenu"
+
+msgid "plugins.themes.saffron.aboutJournal"
+msgstr "About the Journal"
+
+msgid "plugins.themes.saffron.journalInformation"
+msgstr "Journal Information"
+
+msgid "plugins.themes.saffron.readMore"
+msgstr "Read more"
+
+msgid "plugins.themes.saffron.feature.peerReview"
+msgstr "Peer-Reviewed & Refereed Journal"
+
+msgid "plugins.themes.saffron.feature.openAccess"
+msgstr "Open Access for All Readers"
+
+msgid "plugins.themes.saffron.feature.editorial"
+msgstr "Editorial Team"
+
+msgid "plugins.themes.saffron.feature.guidelines"
+msgstr "Author Guidelines"
+
+msgid "plugins.themes.saffron.cfp.defaultText"
+msgstr "We invite researchers, academics and practitioners to submit original research articles and reviews. Every manuscript goes through peer review before publication."
+
+msgid "plugins.themes.saffron.procedure.title"
+msgstr "Publication Procedure"
+
+msgid "plugins.themes.saffron.procedure.subtitle"
+msgstr "Follow these steps to publish your article."
+
+msgid "plugins.themes.saffron.step1.title"
+msgstr "Submit Manuscript"
+
+msgid "plugins.themes.saffron.step1.text"
+msgstr "Prepare your manuscript with the journal template, then submit it online."
+
+msgid "plugins.themes.saffron.step2.title"
+msgstr "Peer Review"
+
+msgid "plugins.themes.saffron.step2.text"
+msgstr "Editors and reviewers evaluate your manuscript. You are notified by email of the decision."
+
+msgid "plugins.themes.saffron.step3.title"
+msgstr "Revision & Acceptance"
+
+msgid "plugins.themes.saffron.step3.text"
+msgstr "Revise the manuscript following the reviewers' comments and follow its progress in your dashboard."
+
+msgid "plugins.themes.saffron.step3.link"
+msgstr "Log in to track"
+
+msgid "plugins.themes.saffron.step4.title"
+msgstr "Publication"
+
+msgid "plugins.themes.saffron.step4.text"
+msgstr "Accepted articles are copyedited, laid out and published in an issue."
+
+msgid "plugins.themes.saffron.allAnnouncements"
+msgstr "All announcements"
+
+msgid "plugins.themes.saffron.viewAllIssues"
+msgstr "View all issues"
+
+msgid "plugins.themes.saffron.indexedIn"
+msgstr "Indexed in"
+
+msgid "plugins.themes.saffron.footer.journal"
+msgstr "Journal"
+
+msgid "plugins.themes.saffron.footer.authors"
+msgstr "For Authors"
+
+msgid "plugins.themes.saffron.link.about"
+msgstr "About the Journal"
+
+msgid "plugins.themes.saffron.link.editorialTeam"
+msgstr "Editorial Team"
+
+msgid "plugins.themes.saffron.link.currentIssue"
+msgstr "Current Issue"
+
+msgid "plugins.themes.saffron.link.archives"
+msgstr "Archives"
+
+msgid "plugins.themes.saffron.link.announcements"
+msgstr "Announcements"
+
+msgid "plugins.themes.saffron.link.submissions"
+msgstr "Submissions"
+
+msgid "plugins.themes.saffron.link.guidelines"
+msgstr "Author Guidelines"
+
+msgid "plugins.themes.saffron.link.copyright"
+msgstr "Copyright Notice"
+
+msgid "plugins.themes.saffron.link.privacy"
+msgstr "Privacy Statement"
+
+msgid "plugins.themes.saffron.link.contact"
+msgstr "Contact"
+
+msgid "plugins.themes.saffron.info.title"
+msgstr "Journal title"
+
+msgid "plugins.themes.saffron.info.abbreviation"
+msgstr "Abbreviation"
+
+msgid "plugins.themes.saffron.info.onlineIssn"
+msgstr "Online ISSN"
+
+msgid "plugins.themes.saffron.info.printIssn"
+msgstr "Print ISSN"
+
+msgid "plugins.themes.saffron.info.publisher"
+msgstr "Publisher"
+
+msgid "plugins.themes.saffron.info.email"
+msgstr "Email"
+
+msgid "plugins.themes.saffron.whatsapp"
+msgstr "Chat on WhatsApp"
+
+msgid "plugins.themes.saffron.backToTop"
+msgstr "Back to top"
