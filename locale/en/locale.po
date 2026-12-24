@@ -377,3 +377,6 @@ msgstr "Hide"
 
 msgid "plugins.themes.saffron.issueContents"
 msgstr "Table of Contents"
+
+msgid "plugins.themes.saffron.issueEmpty"
+msgstr "The articles of this issue are not available yet."

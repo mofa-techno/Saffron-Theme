@@ -15,7 +15,7 @@
 {* Cover: current issue, else the journal thumbnail, else a plain typeset one *}
 {assign var="sfCover" value=""}
 {assign var="sfThumb" value=$currentContext->getLocalizedData('journalThumbnail')}
-{if $issue && $issue->getLocalizedCoverImageUrl()}
+{if $issue && $saffron.hasIssueCover}
 	{assign var="sfCover" value=$issue->getLocalizedCoverImageUrl()}
 {elseif $sfThumb}
 	{capture assign="sfCover"}{$publicFilesDir}/{$sfThumb.uploadName|escape:"url"}{/capture}
@@ -54,7 +54,7 @@
 					{foreach from=$saffron.journalInfo item=row}
 						<li>
 							{if $row.label}<span class="sf-info__label">{$row.label|escape}</span>{/if}
-							<span class="sf-info__value">{$row.value|escape}</span>
+							<span class="sf-info__value">{if $row.html}{$row.html|strip_unsafe_html}{else}{$row.value|escape}{/if}</span>
 						</li>
 					{/foreach}
 				</ul>
@@ -71,7 +71,11 @@
 			<header class="sf-section-head">
 				<h2 class="sf-section-title">{translate key="plugins.themes.saffron.issueContents"}</h2>
 			</header>
-			{include file="frontend/objects/issue_toc.tpl" heading="h3"}
+			{if $saffron.hasIssueArticles}
+				{include file="frontend/objects/issue_toc.tpl" heading="h3"}
+			{else}
+				<p class="sf-issue__empty">{translate key="plugins.themes.saffron.issueEmpty"}</p>
+			{/if}
 			<a href="{url page="issue" op="archive"}" class="sf-link-more">
 				{translate key="plugins.themes.saffron.viewAllIssues"} <i class="bi bi-arrow-right" aria-hidden="true"></i>
 			</a>
@@ -115,7 +119,7 @@
 	{/if}
 
 	{* About the journal *}
-	{if $saffron.show.about && ($currentContext->getLocalizedData('description') || $homepageImage)}
+	{if $saffron.show.about && ($saffron.description || $homepageImage)}
 		<section class="sf-about" id="homepageAbout">
 			<header class="sf-section-head">
 				<h2 class="sf-section-title">{translate key="plugins.themes.saffron.aboutJournal"}</h2>
@@ -124,7 +128,7 @@
 				<img class="sf-about__image" src="{$publicFilesDir}/{$homepageImage.uploadName|escape:"url"}" alt="{$homepageImage.altText|escape|default:""}">
 			{/if}
 			<div class="sf-about__description">
-				{$currentContext->getLocalizedData('description')}
+				{$saffron.description}
 			</div>
 			<a class="sf-link-more" href="{url page="about"}">{translate key="plugins.themes.saffron.readMore"} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
 		</section>

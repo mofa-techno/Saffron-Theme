@@ -29,10 +29,15 @@
 	{capture assign="sfSearchUrl"}{url page="search" escape=false}{/capture}
 	{assign var="sfSearchParams" value=[]}
 	{$sfSearchUrl|parse_url:$smarty.const.PHP_URL_QUERY|default:""|parse_str:$sfSearchParams}
+	{* A logo that is really a wide banner image gets the full page width *}
+	{assign var="sfWideLogo" value=false}
+	{if $displayPageHeaderLogo && $displayPageHeaderLogo.height|intval > 0 && $displayPageHeaderLogo.width|intval >= 700 && $displayPageHeaderLogo.width / $displayPageHeaderLogo.height >= 3.5}
+		{assign var="sfWideLogo" value=true}
+	{/if}
 	{* Banner colour behind the title; "auto" puts an uploaded logo on white *}
 	{assign var="sfMasthead" value=$saffron.masthead}
 	{if $sfMasthead !== 'color' && $sfMasthead !== 'light'}
-		{if $displayPageHeaderLogo}{assign var="sfMasthead" value="light"}{else}{assign var="sfMasthead" value="color"}{/if}
+		{if $displayPageHeaderLogo && !$sfWideLogo}{assign var="sfMasthead" value="light"}{else}{assign var="sfMasthead" value="color"}{/if}
 	{/if}
 {/strip}
 <!DOCTYPE html>
@@ -65,7 +70,7 @@
 			</div>
 
 			{* Journal masthead *}
-			<div class="sf-masthead sf-masthead--{$sfMasthead}">
+			<div class="sf-masthead sf-masthead--{$sfMasthead}{if $sfWideLogo} sf-masthead--wide{/if}">
 				<div class="sf-container sf-masthead__inner">
 					<div class="sf-masthead__main">
 						<{if $sfHome}h1{else}div{/if} class="sf-brand pkp_site_name">
@@ -85,7 +90,7 @@
 							{/if}
 						</{if $sfHome}h1{else}div{/if}>
 					</div>
-					{if $currentContext && ($saffron.heroTagline || $saffron.heroInfo)}
+					{if $currentContext && !$sfWideLogo && ($saffron.heroTagline || $saffron.heroInfo)}
 						<div class="sf-masthead__meta">
 							{if $saffron.heroTagline}<p class="sf-masthead__tagline">{$saffron.heroTagline|escape}</p>{/if}
 							{foreach from=$saffron.heroInfoParts item=part}<p>{$part|escape}</p>{/foreach}

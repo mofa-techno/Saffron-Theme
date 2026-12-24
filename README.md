@@ -41,7 +41,7 @@ Semua pengaturan ada di **Settings > Website > Appearance > Theme** setelah Saff
 | Teks top bar | Baris kecil di bar putih paling atas. Kosong = nama penerbit |
 | Tagline & baris informasi banner | Tampil di sisi kanan banner. Pisahkan beberapa informasi dengan tanda `\|`. Kosong = ISSN otomatis |
 | Call for papers: judul, teks, tautan | Isi kotak call for papers di beranda. Teks boleh HTML sederhana |
-| Daftar informasi jurnal | Satu baris per butir, format `Label: Isi`. Kosong = diambil dari pengaturan jurnal |
+| Daftar informasi jurnal | Satu baris per butir, format `Label: Isi`. Kosong = diambil dari tabel dua kolom di deskripsi jurnal; jika tidak ada, dari pengaturan jurnal |
 | Logo pengindeks | Satu baris per logo, format `URL gambar \| URL tautan \| nama` |
 | Akreditasi SINTA: URL profil, peringkat (S1–S6), URL sertifikat, SK | Menampilkan menu **Akreditasi SINTA** di header, dengan lencana peringkat dan dropdown berisi info SK, tautan profil SINTA, dan sertifikat. Menu muncul jika URL profil atau URL sertifikat diisi |
 | URL gambar logo atau lencana SINTA | Opsional. Gambar yang Anda unggah sendiri, tampil di kolom samping beranda bersama status akreditasi dan SK. Kosong = lencana bawaan berisi peringkat. Lencana ini muncul jika menu SINTA aktif dan peringkat atau logo diisi |
@@ -62,7 +62,7 @@ Warna lama yang pernah disimpan tetap dipakai. Untuk memakai palet baru, isi ket
 
 ## Yang diambil dari pengaturan OJS
 
-- **Logo** di banner: *Website > Appearance > Logo*. Jika tidak ada logo, singkatan dan nama jurnal tampil sebagai teks.
+- **Logo** di banner: *Website > Appearance > Logo*. Gambar lebar (minimal 700px dan sedikitnya 3,5 kali tingginya) otomatis tampil penuh sebagai banner. Jika tidak ada logo, singkatan dan nama jurnal tampil sebagai teks.
 - **Sampul** di beranda: sampul terbitan terkini; jika kosong, *Journal Thumbnail*; jika kosong juga, sampul polos berisi nama jurnal.
 - **Menu utama** dan submenu (dropdown): *Website > Setup > Navigation* (menu *Primary Navigation Menu*).
 - **Deskripsi jurnal** di bagian "Tentang Jurnal": *Journal > Masthead > Description* (OJS 3.4+: *Journal > Masthead*).

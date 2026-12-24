@@ -156,7 +156,26 @@
 		article.classList.add('is-arranged');
 	}
 
+	/** Leave out covers whose image file is missing. */
+	function hideBrokenCovers() {
+		var images = document.querySelectorAll('.obj_issue_toc .cover img, .obj_issue_summary .cover img, .obj_article_summary .cover img, .obj_article_details .cover_image img');
+		Array.prototype.forEach.call(images, function (img) {
+			function hide() {
+				var box = img.closest('.cover, .cover_image');
+				if (box) {
+					box.style.display = 'none';
+				}
+			}
+			if (img.loading !== 'lazy' && img.complete && img.naturalWidth === 0) {
+				hide();
+			} else {
+				img.addEventListener('error', hide);
+			}
+		});
+	}
+
 	ready(function () {
+		hideBrokenCovers();
 		arrangeArticle();
 
 		var header = document.querySelector('.sf-header');

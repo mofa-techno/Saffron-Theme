@@ -312,6 +312,7 @@ body.saffron {
 
 .saffron .sf-brand__logo {
 	display: inline-block;
+	margin: 0;
 }
 
 .saffron .sf-brand__logo img {
@@ -375,6 +376,30 @@ body.saffron {
 .sf-masthead__meta .sf-masthead__tagline {
 	font-size: 1.05rem;
 	font-weight: 600;
+}
+
+/* A wide banner image used as the logo */
+.sf-masthead--wide .sf-masthead__inner {
+	display: block;
+	min-height: 0;
+	padding-top: 0;
+	padding-bottom: 0;
+}
+
+.saffron .sf-masthead--wide .sf-brand__logo {
+	display: block;
+}
+
+.saffron .sf-masthead--wide .sf-brand__logo img {
+	width: 100%;
+	max-height: none;
+}
+
+@media (max-width: 767px) {
+	.sf-masthead--wide .sf-masthead__inner {
+		padding-left: 0;
+		padding-right: 0;
+	}
 }
 
 /* Menu bar */
@@ -969,6 +994,54 @@ body.saffron {
 	text-decoration: underline;
 }
 
+/* Menus and folding lists from custom blocks and other plugins bring their own
+   button styles, often marked !important; here they become plain lists */
+.saffron .pkp_structure_sidebar .pkp_block li > a {
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: none !important;
+	box-shadow: none !important;
+	color: var(--sf-text) !important;
+	transform: none !important;
+}
+
+.saffron .pkp_structure_sidebar .pkp_block li > a:hover,
+.saffron .pkp_structure_sidebar .pkp_block li > a:focus {
+	color: var(--sf-link) !important;
+}
+
+.saffron .pkp_structure_sidebar .pkp_block li > a::before {
+	display: none !important;
+}
+
+.saffron .pkp_structure_sidebar .pkp_block li > a > * {
+	background: none !important;
+	box-shadow: none !important;
+	color: inherit !important;
+}
+
+.saffron .pkp_structure_sidebar .pkp_block details {
+	margin: 0 !important;
+	border: 0 !important;
+	border-bottom: 1px solid var(--sf-line) !important;
+	border-radius: 0 !important;
+	background: none !important;
+	box-shadow: none !important;
+}
+
+.saffron .pkp_structure_sidebar .pkp_block summary {
+	padding: 0.6rem 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: none !important;
+	box-shadow: none !important;
+	color: var(--sf-text) !important;
+	cursor: pointer;
+}
+
 .saffron .pkp_block img {
 	max-width: 100%;
 	height: auto;
@@ -1166,6 +1239,11 @@ body.saffron {
 /* Current issue: the overview above already shows the cover and the date */
 .saffron .sf-home .sf-issue .obj_issue_toc > .heading {
 	display: none;
+}
+
+.saffron .pkp_structure_main .sf-issue__empty {
+	margin: 0;
+	color: var(--sf-muted);
 }
 
 /* Call for papers */

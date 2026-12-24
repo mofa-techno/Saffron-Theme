@@ -285,10 +285,25 @@ trait SaffronThemeTrait
             ? $this->saffronLatestArticles($context)
             : [];
 
+        $isHome = $context && ($requestedPage === '' || $requestedPage === 'index');
+        $issue = $isHome ? $templateMgr->getTemplateVars('issue') : null;
+        $journalInfo = $this->saffronJournalInfo($context);
+        $description = $isHome ? (string) $context->getLocalizedData('description') : '';
+        if ($description !== '' && trim((string) $this->getOption('journalInfo')) === '') {
+            [$rows, $rest] = $this->saffronSplitDescription($description);
+            if ($rows) {
+                $journalInfo = $rows;
+                $description = $rest;
+            }
+        }
+
         $templateMgr->assign('saffron', [
+            'description' => $description,
+            'hasIssueCover' => $this->saffronHasCover($issue),
+            'hasIssueArticles' => $this->saffronHasArticles($templateMgr->getTemplateVars('publishedSubmissions')),
             'isOjs33' => !class_exists('PKP\plugins\Hook'),
             'latest' => $latest,
-            'isHome' => $context && ($requestedPage === '' || $requestedPage === 'index'),
+            'isHome' => $isHome,
             'show' => $show,
             'topbarText' => trim((string) $this->getOption('topbarText')),
             'heroTagline' => trim((string) $this->getOption('heroTagline')),
@@ -300,7 +315,7 @@ trait SaffronThemeTrait
             'cfpTitle' => trim((string) $this->getOption('cfpTitle')),
             'cfpText' => trim((string) $this->getOption('cfpText')),
             'cfpUrl' => $this->saffronUrl($this->getOption('cfpUrl')),
-            'journalInfo' => $this->saffronJournalInfo($context),
+            'journalInfo' => $journalInfo,
             'logos' => $this->saffronLogos(),
             'sinta' => $this->saffronSinta(),
             'whatsapp' => preg_replace('/\D+/', '', (string) $this->getOption('whatsappNumber')),
@@ -309,6 +324,98 @@ trait SaffronThemeTrait
             'year' => date('Y'),
         ]);
 
+        return false;
+    }
+
+    /**
+     * Many journals open their description with a two-column table of facts.
+     * Returns its rows for the list beside the cover, and the description
+     * without that table, so that the facts are not shown twice.
+     *
+     * @return array [rows, remaining HTML]; no rows when there is no such table
+     */
+    protected function saffronSplitDescription($html)
+    {
+        $none = [[], $html];
+        if (stripos($html, '<table') === false || !class_exists('DOMDocument')) {
+            return $none;
+        }
+        $doc = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $loaded = $doc->loadHTML('<?xml encoding="utf-8"?><div>' . $html . '</div>');
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        $root = $loaded ? $doc->getElementsByTagName('div')->item(0) : null;
+        $table = $root ? $root->getElementsByTagName('table')->item(0) : null;
+        if (!$table) {
+            return $none;
+        }
+
+        $rows = [];
+        foreach ($table->getElementsByTagName('tr') as $tr) {
+            $cells = [];
+            foreach ($tr->childNodes as $cell) {
+                if (!in_array($cell->nodeName, ['td', 'th'])) {
+                    continue;
+                }
+                $text = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $cell->textContent));
+                // Some tables keep the colon in a column of its own
+                if ($text !== '' && $text !== ':') {
+                    $cells[] = [$text, $cell];
+                }
+            }
+            if (!$cells) {
+                continue;
+            }
+            if (count($cells) !== 2) {
+                return $none;
+            }
+            $value = '';
+            foreach ($cells[1][1]->childNodes as $node) {
+                $value .= $doc->saveHTML($node);
+            }
+            $value = preg_replace('/^(?:\s|&nbsp;|\x{00A0})*:/u', '', strip_tags($value, '<a><em><i><strong><b><br><sup><sub>'));
+            $rows[] = [
+                'label' => rtrim($cells[0][0], ': '),
+                'value' => ltrim($cells[1][0], ': '),
+                'html' => trim($value),
+            ];
+        }
+        if (count($rows) < 3) {
+            return $none;
+        }
+
+        $table->parentNode->removeChild($table);
+        $rest = '';
+        foreach ($root->childNodes as $node) {
+            $rest .= $doc->saveHTML($node);
+        }
+        return [$rows, trim(strip_tags($rest, '<img><iframe>')) === '' ? '' : $rest];
+    }
+
+    /** Whether the cover image of an issue is set and its file still exists. */
+    protected function saffronHasCover($issue)
+    {
+        if (!$issue || !$issue->getLocalizedCoverImage()) {
+            return false;
+        }
+        if (class_exists('APP\file\PublicFileManager')) {
+            $manager = new \APP\file\PublicFileManager();
+        } else {
+            import('classes.file.PublicFileManager');
+            $manager = new \PublicFileManager();
+        }
+        return is_file($manager->getContextFilesPath($issue->getJournalId()) . '/' . $issue->getLocalizedCoverImage());
+    }
+
+    /** Whether any section of the current issue has an article. */
+    protected function saffronHasArticles($sections)
+    {
+        foreach ((array) $sections as $section) {
+            if (!empty($section['articles'])) {
+                return true;
+            }
+        }
         return false;
     }
 

@@ -377,3 +377,6 @@ msgstr "Sembunyikan"
 
 msgid "plugins.themes.saffron.issueContents"
 msgstr "Daftar Isi"
+
+msgid "plugins.themes.saffron.issueEmpty"
+msgstr "Artikel untuk terbitan ini belum tersedia."
