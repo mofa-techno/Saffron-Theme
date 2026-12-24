@@ -14,13 +14,16 @@ trait SaffronThemeTrait
 {
     /** Default values of the theme options. */
     protected $saffronDefaults = [
-        'primaryColor' => '#EA580C',
-        'accentColor' => '#DC2626',
-        'footerColor' => '#485664',
+        'primaryColor' => '#2C3E62',
+        'accentColor' => '#0B6FAE',
+        'footerColor' => '#22304A',
     ];
 
     /** Homepage sections that can be switched on and off. */
     protected $saffronSections = ['features', 'about', 'cfp', 'tiles', 'procedure', 'announcements', 'issue', 'blocks'];
+
+    /** Public pages that show the list of latest articles in the side rail. */
+    protected $saffronRailPages = ['', 'index', 'issue', 'article', 'about', 'announcement', 'search', 'catalog'];
 
     /**
      * @copydoc ThemePlugin::init()
@@ -41,20 +44,19 @@ trait SaffronThemeTrait
         $primary = $this->saffronColor('primaryColor');
         $accent = $this->saffronColor('accentColor');
         $footer = $this->saffronColor('footerColor');
-        $link = $this->saffronShade($primary, -0.18);
 
         // Recolour the parent theme's own components (forms, buttons, links).
         $this->modifyStyle('stylesheet', ['addLessVariables' => join('', [
             '@bg-base:' . $primary . ';',
             '@text-bg-base:#fff;',
-            '@primary:' . $link . ';',
-            '@primary-lift:' . $accent . ';',
+            '@primary:' . $accent . ';',
+            '@primary-lift:' . $this->saffronShade($accent, -0.25) . ';',
         ])]);
 
         // Fonts and icons
         $this->addStyle(
             'saffronFonts',
-            'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap',
+            'https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap',
             ['baseUrl' => '']
         );
         $this->addStyle(
@@ -71,9 +73,11 @@ trait SaffronThemeTrait
                 . '--sf-primary:' . $primary . ';'
                 . '--sf-primary-rgb:' . $this->saffronRgb($primary) . ';'
                 . '--sf-accent:' . $accent . ';'
-                . '--sf-link:' . $link . ';'
+                . '--sf-primary-dark:' . $this->saffronShade($primary, -0.25) . ';'
+                . '--sf-link:' . $accent . ';'
+                . '--sf-link-dark:' . $this->saffronShade($accent, -0.25) . ';'
                 . '--sf-dark:' . $footer . ';'
-                . '--sf-dark-2:' . $this->saffronShade($footer, -0.2) . ';'
+                . '--sf-sub:' . $this->saffronShade($accent, 0.45) . ';'
                 . '}',
             ['inline' => true, 'priority' => 15]
         );
@@ -105,6 +109,28 @@ trait SaffronThemeTrait
         $this->addOption('footerColor', 'FieldColor', [
             'label' => $t('footerColor'),
             'default' => $this->saffronDefaults['footerColor'],
+        ]);
+
+        $this->addOption('mastheadStyle', 'FieldSelect', [
+            'label' => $t('mastheadStyle'),
+            'description' => $t('mastheadStyle.description'),
+            'options' => [
+                ['value' => 'auto', 'label' => $t('mastheadStyle.auto')],
+                ['value' => 'color', 'label' => $t('mastheadStyle.color')],
+                ['value' => 'light', 'label' => $t('mastheadStyle.light')],
+            ],
+            'default' => 'auto',
+        ]);
+
+        $this->addOption('latestArticles', 'FieldOptions', [
+            'type' => 'radio',
+            'label' => $t('latestArticles'),
+            'description' => $t('latestArticles.description'),
+            'options' => [
+                ['value' => 'show', 'label' => $t('latestArticles.show')],
+                ['value' => 'hide', 'label' => $t('latestArticles.hide')],
+            ],
+            'default' => 'show',
         ]);
 
         $textOptions = ['topbarText', 'heroTagline', 'heroInfo', 'cfpTitle'];
@@ -253,17 +279,55 @@ trait SaffronThemeTrait
             ? array_slice(array_values($announcements), 0, $numAnnouncements)
             : [];
 
+        $isHome = $context && ($requestedPage === '' || $requestedPage === 'index');
+        $issue = $isHome ? $templateMgr->getTemplateVars('issue') : null;
+        $hasIssueArticles = $this->saffronHasArticles($templateMgr->getTemplateVars('publishedSubmissions'));
+
+        $showLatest = $context
+            && in_array($requestedPage, $this->saffronRailPages)
+            && $this->getOption('latestArticles') !== 'hide';
+        $needsFilledIssue = $isHome && $issue && !$hasIssueArticles && $show['issue'];
+        $newest = $showLatest || $needsFilledIssue ? $this->saffronNewestSubmissions($context) : [];
+        $latest = $showLatest ? $this->saffronArticleRows(array_slice($newest, 0, 5)) : [];
+        $mostRead = $latest ? $this->saffronArticleRows($this->saffronMostRead($context)) : [];
+        $filledIssue = $needsFilledIssue ? $this->saffronFilledIssue($context, $newest) : null;
+
+        $issues = $requestedPage === 'issue' ? $templateMgr->getTemplateVars('issues') : null;
+
+        $journalInfo = $this->saffronJournalInfo($context);
+        $description = $isHome ? (string) $context->getLocalizedData('description') : '';
+        if ($description !== '' && trim((string) $this->getOption('journalInfo')) === '') {
+            [$rows, $rest] = $this->saffronSplitDescription($description);
+            if ($rows) {
+                $journalInfo = $rows;
+                $description = $rest;
+            }
+        }
+
         $templateMgr->assign('saffron', [
-            'isHome' => $context && ($requestedPage === '' || $requestedPage === 'index'),
+            'description' => $description,
+            'hasIssueCover' => $this->saffronHasCover($issue),
+            'hasIssueArticles' => $hasIssueArticles,
+            'filledIssue' => $filledIssue ? $filledIssue[0] : null,
+            'filledIssueSections' => $filledIssue ? $filledIssue[1] : [],
+            'archive' => is_array($issues) ? $this->saffronArchive($issues) : [],
+            'brand' => $context ? $this->saffronBrand($context) : null,
+            'mostRead' => $mostRead,
+            'isOjs33' => !class_exists('PKP\plugins\Hook'),
+            'latest' => $latest,
+            'isHome' => $isHome,
             'show' => $show,
             'topbarText' => trim((string) $this->getOption('topbarText')),
             'heroTagline' => trim((string) $this->getOption('heroTagline')),
             'heroInfo' => $heroInfo,
+            'heroInfoParts' => array_filter(array_map('trim', explode('|', $heroInfo)), 'strlen'),
+            'masthead' => (string) $this->getOption('mastheadStyle'),
+            'teamOp' => $this->saffronTeamOp(),
             'issnText' => join(' | ', $issns),
             'cfpTitle' => trim((string) $this->getOption('cfpTitle')),
             'cfpText' => trim((string) $this->getOption('cfpText')),
             'cfpUrl' => $this->saffronUrl($this->getOption('cfpUrl')),
-            'journalInfo' => $this->saffronJournalInfo($context),
+            'journalInfo' => $journalInfo,
             'logos' => $this->saffronLogos(),
             'sinta' => $this->saffronSinta(),
             'whatsapp' => preg_replace('/\D+/', '', (string) $this->getOption('whatsappNumber')),
@@ -272,6 +336,98 @@ trait SaffronThemeTrait
             'year' => date('Y'),
         ]);
 
+        return false;
+    }
+
+    /**
+     * Many journals open their description with a two-column table of facts.
+     * Returns its rows for the list beside the cover, and the description
+     * without that table, so that the facts are not shown twice.
+     *
+     * @return array [rows, remaining HTML]; no rows when there is no such table
+     */
+    protected function saffronSplitDescription($html)
+    {
+        $none = [[], $html];
+        if (stripos($html, '<table') === false || !class_exists('DOMDocument')) {
+            return $none;
+        }
+        $doc = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $loaded = $doc->loadHTML('<?xml encoding="utf-8"?><div>' . $html . '</div>');
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        $root = $loaded ? $doc->getElementsByTagName('div')->item(0) : null;
+        $table = $root ? $root->getElementsByTagName('table')->item(0) : null;
+        if (!$table) {
+            return $none;
+        }
+
+        $rows = [];
+        foreach ($table->getElementsByTagName('tr') as $tr) {
+            $cells = [];
+            foreach ($tr->childNodes as $cell) {
+                if (!in_array($cell->nodeName, ['td', 'th'])) {
+                    continue;
+                }
+                $text = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $cell->textContent));
+                // Some tables keep the colon in a column of its own
+                if ($text !== '' && $text !== ':') {
+                    $cells[] = [$text, $cell];
+                }
+            }
+            if (!$cells) {
+                continue;
+            }
+            if (count($cells) !== 2) {
+                return $none;
+            }
+            $value = '';
+            foreach ($cells[1][1]->childNodes as $node) {
+                $value .= $doc->saveHTML($node);
+            }
+            $value = preg_replace('/^(?:\s|&nbsp;|\x{00A0})*:/u', '', strip_tags($value, '<a><em><i><strong><b><br><sup><sub>'));
+            $rows[] = [
+                'label' => rtrim($cells[0][0], ': '),
+                'value' => ltrim($cells[1][0], ': '),
+                'html' => trim($value),
+            ];
+        }
+        if (count($rows) < 3) {
+            return $none;
+        }
+
+        $table->parentNode->removeChild($table);
+        $rest = '';
+        foreach ($root->childNodes as $node) {
+            $rest .= $doc->saveHTML($node);
+        }
+        return [$rows, trim(strip_tags($rest, '<img><iframe>')) === '' ? '' : $rest];
+    }
+
+    /** Whether the cover image of an issue is set and its file still exists. */
+    protected function saffronHasCover($issue)
+    {
+        if (!$issue || !$issue->getLocalizedCoverImage()) {
+            return false;
+        }
+        if (class_exists('APP\file\PublicFileManager')) {
+            $manager = new \APP\file\PublicFileManager();
+        } else {
+            import('classes.file.PublicFileManager');
+            $manager = new \PublicFileManager();
+        }
+        return is_file($manager->getContextFilesPath($issue->getJournalId()) . '/' . $issue->getLocalizedCoverImage());
+    }
+
+    /** Whether any section of the current issue has an article. */
+    protected function saffronHasArticles($sections)
+    {
+        foreach ((array) $sections as $section) {
+            if (!empty($section['articles'])) {
+                return true;
+            }
+        }
         return false;
     }
 
@@ -359,6 +515,183 @@ trait SaffronThemeTrait
         } else {
             \HookRegistry::register($hookName, $callback);
         }
+    }
+
+    /**
+     * Published submissions of a journal, newest first.
+     *
+     * @return array
+     */
+    protected function saffronNewestSubmissions($context)
+    {
+        $published = 3; // STATUS_PUBLISHED
+        $count = 20; // More than shown, because many can share one date
+        if (class_exists('APP\facades\Repo')) {
+            $found = \APP\facades\Repo::submission()
+                ->getCollector()
+                ->filterByContextIds([$context->getId()])
+                ->filterByStatus([$published])
+                ->orderBy('datePublished', 'DESC')
+                ->limit($count)
+                ->getMany();
+        } else {
+            $found = \Services::get('submission')->getMany([
+                'contextId' => $context->getId(),
+                'status' => $published,
+                'orderBy' => 'datePublished',
+                'orderDirection' => 'DESC',
+                'count' => $count,
+            ]);
+        }
+        $submissions = [];
+        foreach ($found as $submission) {
+            if ($submission->getCurrentPublication()) {
+                $submissions[] = $submission;
+            }
+        }
+        usort($submissions, function ($a, $b) {
+            return [$b->getCurrentPublication()->getData('datePublished'), $b->getId()]
+                <=> [$a->getCurrentPublication()->getData('datePublished'), $a->getId()];
+        });
+        return $submissions;
+    }
+
+    /** [path, title] rows for a list of article links. */
+    protected function saffronArticleRows($submissions)
+    {
+        $rows = [];
+        foreach ($submissions as $submission) {
+            $rows[] = [
+                'path' => $submission->getBestId(),
+                'title' => $submission->getCurrentPublication()->getLocalizedTitle(null, 'html'),
+            ];
+        }
+        return $rows;
+    }
+
+    /**
+     * The five articles with the most page views in the past year.
+     *
+     * Adding up the statistics is slow on a large journal, so the result is
+     * kept in the plugin settings and renewed once a day.
+     */
+    protected function saffronMostRead($context)
+    {
+        $contextId = $context->getId();
+        $cache = json_decode((string) $this->getSetting($contextId, 'mostReadCache'), true);
+        if (!is_array($cache) || !isset($cache['time'], $cache['ids']) || $cache['time'] < time() - 86400) {
+            $cache = ['time' => time(), 'ids' => []];
+            try {
+                $cache['ids'] = $this->saffronMostReadIds($contextId);
+                $this->updateSetting($contextId, 'mostReadCache', json_encode($cache), 'string');
+            } catch (\Throwable $e) {
+                error_log('Saffron theme: ' . $e->getMessage());
+            }
+        }
+
+        $submissions = [];
+        foreach ($cache['ids'] as $id) {
+            $submission = class_exists('APP\facades\Repo')
+                ? \APP\facades\Repo::submission()->get((int) $id)
+                : \Services::get('submission')->get((int) $id);
+            if ($submission
+                && (int) $submission->getData('contextId') === (int) $contextId
+                && (int) $submission->getData('status') === 3
+                && $submission->getCurrentPublication()) {
+                $submissions[] = $submission;
+            }
+        }
+        return array_slice($submissions, 0, 5);
+    }
+
+    /** Ids of the most viewed submissions; a few extra in case some are withdrawn. */
+    protected function saffronMostReadIds($contextId)
+    {
+        $args = [
+            'contextIds' => [$contextId],
+            'dateStart' => date('Y-m-d', strtotime('-1 year')),
+            'dateEnd' => date('Y-m-d', strtotime('yesterday')),
+            'assocTypes' => [1048585], // ASSOC_TYPE_SUBMISSION
+            'count' => 10,
+        ];
+        if (!class_exists('PKP\plugins\Hook')) {
+            $rows = \Services::get('stats')->getOrderedObjects('submission_id', 'DESC', $args);
+            return array_column($rows, 'id');
+        }
+        $service = class_exists('APP\core\Services')
+            ? \APP\core\Services::get('publicationStats')
+            : app()->get('publicationStats');
+        $ids = [];
+        foreach ($service->getTotals($args) as $row) {
+            $ids[] = (int) $row->submission_id;
+        }
+        return array_slice($ids, 0, 10);
+    }
+
+    /**
+     * The newest published issue that has articles, for the homepage of a
+     * journal whose current issue is still empty.
+     *
+     * @return array|null [issue, sections]
+     */
+    protected function saffronFilledIssue($context, $submissions)
+    {
+        $tried = [];
+        foreach ($submissions as $submission) {
+            $issueId = (int) $submission->getCurrentPublication()->getData('issueId');
+            if (!$issueId || isset($tried[$issueId])) {
+                continue;
+            }
+            $tried[$issueId] = true;
+            if (class_exists('APP\facades\Repo')) {
+                $issue = \APP\facades\Repo::issue()->get($issueId);
+                $sections = \APP\facades\Repo::submission()->getInSections($issueId, $context->getId());
+            } else {
+                $issue = \DAORegistry::getDAO('IssueDAO')->getById($issueId, $context->getId());
+                $sections = \Services::get('submission')->getInSections($issueId, $context->getId());
+            }
+            if ($issue && $issue->getPublished() && $this->saffronHasArticles($sections)) {
+                return [$issue, $sections];
+            }
+        }
+        return null;
+    }
+
+    /** The issues of an archive page, grouped by year, newest year first. */
+    protected function saffronArchive($issues)
+    {
+        $groups = [];
+        foreach ($issues as $issue) {
+            $year = (int) ($issue->getYear() ?: substr((string) $issue->getDatePublished(), 0, 4));
+            $groups[$year]['year'] = $year;
+            $groups[$year]['issues'][] = ['issue' => $issue, 'hasCover' => $this->saffronHasCover($issue)];
+        }
+        krsort($groups);
+        return $groups;
+    }
+
+    /**
+     * The journal name in two parts for the banner. A name like
+     * "Refleksi: Jurnal Penelitian Tindakan" with "Refleksi" as its acronym
+     * is not repeated in full below the acronym.
+     */
+    protected function saffronBrand($context)
+    {
+        $name = trim((string) $context->getLocalizedName());
+        $acronym = trim((string) $context->getLocalizedData('acronym'));
+        if ($acronym === '' || mb_strtolower($acronym) === mb_strtolower($name)) {
+            return ['acronym' => '', 'name' => $name];
+        }
+        $rest = preg_replace('/^' . preg_quote($acronym, '/') . '\s*[:\-\x{2013}\x{2014}|]\s*/iu', '', $name);
+        return ['acronym' => $acronym, 'name' => $rest !== null && $rest !== '' ? $rest : $name];
+    }
+
+    /** The editorial team page moved to about/editorialMasthead in OJS 3.5. */
+    protected function saffronTeamOp()
+    {
+        return method_exists('PKP\pages\about\AboutContextHandler', 'editorialMasthead')
+            ? 'editorialMasthead'
+            : 'editorialTeam';
     }
 
     /** Accept only http(s) and site-relative URLs. */
