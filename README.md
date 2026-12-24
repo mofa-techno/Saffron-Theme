@@ -1,25 +1,25 @@
 # Saffron — tema OJS
 
-Tema jurnal untuk Open Journal Systems (OJS) 3.3, 3.4, dan 3.5 dengan gaya cerah: gradasi oranye-merah, top bar, header putih yang menempel di atas, hero di tengah, kotak *Call for Papers*, ubin tautan cepat, langkah prosedur publikasi, logo pengindeks yang bergulir, dan footer abu-abu gelap.
+Tema jurnal untuk Open Journal Systems (OJS) 3.3, 3.4, dan 3.5 dengan tata letak khas penerbit ilmiah: bar atas putih, banner judul jurnal, bar menu gelap dengan kotak pencarian, sampul terbitan di samping informasi jurnal, daftar artikel dengan abstrak yang bisa dibuka, dan kolom samping berisi artikel terbaru.
 
-Saffron adalah *child theme* dari tema bawaan OJS (Default Theme). Halaman artikel, terbitan, formulir login, dan halaman lain tetap memakai markup bawaan OJS, lalu diberi gaya baru oleh Saffron.
+Saffron adalah *child theme* dari tema bawaan OJS (Default Theme). Halaman artikel, terbitan, formulir login, dan halaman lain tetap memakai markup bawaan OJS, lalu diberi gaya baru oleh Saffron. Di halaman artikel, `saffron.js` memindahkan berkas PDF, tanggal terbit, dan sampul ke posisi baru.
 
 ## Instalasi
 
 1. Masuk sebagai Administrator atau Journal Manager.
 2. Pasang plugin dengan salah satu cara berikut:
-   - **Lewat dasbor OJS:** buat paket `saffron.tar.gz` (lihat di bawah), lalu buka **Settings > Website > Plugins > Upload A New Plugin** dan unggah paket itu.
+   - **Lewat dasbor OJS:** unduh `saffron.tar.gz` dari halaman [Releases](https://github.com/mofa-techno/Saffron-Theme/releases/latest), lalu buka **Settings > Website > Plugins > Upload A New Plugin** dan unggah paket itu.
    - **Lewat server:** clone repositori ini ke folder `plugins/themes/saffron` di instalasi OJS:
 
      ```bash
-     git clone https://github.com/mofauziddin-collab/Saffron-Theme.git plugins/themes/saffron
+     git clone https://github.com/mofa-techno/Saffron-Theme.git plugins/themes/saffron
      ```
 3. Aktifkan plugin **Saffron** di daftar plugin (kategori *Theme Plugins*).
 4. Buka **Settings > Website > Appearance > Theme**, pilih **Saffron**, lalu simpan.
 
 Pastikan plugin **Default Theme** tetap aktif, karena Saffron memakainya sebagai tema induk.
 
-### Membuat paket `saffron.tar.gz`
+### Membuat paket `saffron.tar.gz` sendiri
 
 OJS hanya menerima unggahan `.tar.gz` yang berisi folder `saffron`. File ZIP dari tombol *Download ZIP* GitHub tidak bisa langsung diunggah. Dari dalam folder repositori ini, jalankan:
 
@@ -33,16 +33,20 @@ Semua pengaturan ada di **Settings > Website > Appearance > Theme** setelah Saff
 
 | Pengaturan | Keterangan |
 |---|---|
-| Warna utama / warna akhir gradasi / warna footer | Default: `#EA580C`, `#DC2626`, `#485664` |
-| Teks top bar | Baris kecil di atas menu. Kosong = tampilkan ISSN |
-| Tagline & baris informasi beranda | Tampil di bawah judul jurnal di hero. Baris info kosong = ISSN otomatis |
-| Call for papers: judul, teks, tautan | Isi kotak abu-abu di beranda. Teks boleh HTML sederhana |
+| Warna utama | Banner judul jurnal dan footer. Default `#2C3E62` |
+| Warna tautan dan tombol | Default `#0B6FAE` |
+| Warna bar menu | Default `#22304A` |
+| Latar banner jurnal | Otomatis (putih jika ada logo), warna utama, atau putih |
+| Daftar artikel terbaru | Lima artikel terakhir di kolom samping. Bisa disembunyikan |
+| Teks top bar | Baris kecil di bar putih paling atas. Kosong = nama penerbit |
+| Tagline & baris informasi banner | Tampil di sisi kanan banner. Pisahkan beberapa informasi dengan tanda `\|`. Kosong = ISSN otomatis |
+| Call for papers: judul, teks, tautan | Isi kotak call for papers di beranda. Teks boleh HTML sederhana |
 | Daftar informasi jurnal | Satu baris per butir, format `Label: Isi`. Kosong = diambil dari pengaturan jurnal |
 | Logo pengindeks | Satu baris per logo, format `URL gambar \| URL tautan \| nama` |
 | Akreditasi SINTA: URL profil, peringkat (S1–S6), URL sertifikat, SK | Menampilkan menu **Akreditasi SINTA** di header, dengan lencana peringkat dan dropdown berisi info SK, tautan profil SINTA, dan sertifikat. Menu muncul jika URL profil atau URL sertifikat diisi |
-| URL gambar logo atau lencana SINTA | Opsional. Gambar yang Anda unggah sendiri, tampil di hero beranda bersama status akreditasi dan SK. Kosong = lencana bawaan berisi peringkat. Lencana hero muncul jika menu SINTA aktif dan peringkat atau logo diisi |
+| URL gambar logo atau lencana SINTA | Opsional. Gambar yang Anda unggah sendiri, tampil di kolom samping beranda bersama status akreditasi dan SK. Kosong = lencana bawaan berisi peringkat. Lencana ini muncul jika menu SINTA aktif dan peringkat atau logo diisi |
 | Nomor WhatsApp | Contoh `6281234567890`. Menampilkan tombol WhatsApp melayang |
-| Facebook / Instagram / X / LinkedIn / YouTube | Ikon media sosial di footer |
+| Facebook / Instagram / X / LinkedIn / YouTube | Tautan media sosial di footer |
 | Bagian beranda | Centang bagian yang ingin ditampilkan |
 
 Contoh isi **Logo pengindeks**:
@@ -52,15 +56,21 @@ https://jurnal.example.ac.id/public/site/logo-scholar.png | https://scholar.goog
 https://jurnal.example.ac.id/public/site/logo-garuda.png | https://garuda.kemdikbud.go.id/journal/view/XXXX | GARUDA
 ```
 
+### Memperbarui dari versi 1.x
+
+Warna lama yang pernah disimpan tetap dipakai. Untuk memakai palet baru, isi ketiga warna di atas secara manual. Setelah memperbarui berkas, kosongkan cache di **Administration > Clear Template Cache** dan **Clear Data Caches**.
+
 ## Yang diambil dari pengaturan OJS
 
-- **Logo** di header: *Website > Appearance > Logo*. Jika tidak ada logo, nama jurnal tampil sebagai teks.
+- **Logo** di banner: *Website > Appearance > Logo*. Jika tidak ada logo, singkatan dan nama jurnal tampil sebagai teks.
+- **Sampul** di beranda: sampul terbitan terkini; jika kosong, *Journal Thumbnail*; jika kosong juga, sampul polos berisi nama jurnal.
 - **Menu utama** dan submenu (dropdown): *Website > Setup > Navigation* (menu *Primary Navigation Menu*).
 - **Deskripsi jurnal** di bagian "Tentang Jurnal": *Journal > Masthead > Description* (OJS 3.4+: *Journal > Masthead*).
-- **Gambar** di bagian "Tentang Jurnal": *Homepage Image*; jika kosong, *Journal Thumbnail*.
+- **Gambar** di bagian "Tentang Jurnal": *Homepage Image*.
+- **Gambar abstrak** di daftar artikel: *Cover Image* pada publikasi artikel.
 - **ISSN, penerbit, email**: pengaturan jurnal (Masthead / Contact).
 - **Footer tambahan** (lisensi, statistik, dll.): *Website > Appearance > Page Footer*.
-- **Blok sidebar** (templat, bahasa, dll.): tampil di samping konten; di beranda tampil sebagai kartu di bawah konten.
+- **Blok sidebar** (templat, bahasa, dll.): tampil di kolom samping semua halaman.
 - **Jumlah pengumuman** di beranda: *Website > Setup > Announcements*.
 
 ## Struktur file
@@ -74,6 +84,7 @@ saffron/
 ├── templates/frontend/components/header.tpl
 ├── templates/frontend/components/footer.tpl
 ├── templates/frontend/pages/indexJournal.tpl
+├── templates/frontend/objects/article_summary.tpl
 ├── styles/saffron.css
 ├── js/saffron.js
 └── locale/{en,en_US,id,id_ID}/locale.po

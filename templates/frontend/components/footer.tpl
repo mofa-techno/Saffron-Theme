@@ -10,14 +10,67 @@
  *}
 			</div><!-- pkp_structure_main -->
 
-			{* Sidebar: beside the content, or as a row of cards on the homepage *}
-			{if empty($isFullWidth) && (!$saffron.isHome || $saffron.show.blocks)}
+			{* Side rail: the theme's own cards on the homepage, then the OJS sidebar blocks *}
+			{assign var="sidebarCode" value=""}
+			{if (empty($isFullWidth) && !$saffron.isHome) || ($saffron.isHome && $saffron.show.blocks)}
 				{capture assign="sidebarCode"}{call_hook name="Templates::Common::Sidebar"}{/capture}
-				{if $sidebarCode}
-					<div class="pkp_structure_sidebar left sf-sidebar{if $saffron.isHome} sf-sidebar--home{/if}" role="complementary" aria-label="{translate|escape key="common.navigation.sidebar"}">
-						{$sidebarCode}
-					</div><!-- pkp_sidebar.left -->
-				{/if}
+			{/if}
+			{if $saffron.isHome || $sidebarCode|trim || ($saffron.latest && empty($isFullWidth))}
+				<div class="pkp_structure_sidebar left sf-sidebar" role="complementary" aria-label="{translate|escape key="common.navigation.sidebar"}">
+					{if $saffron.isHome}
+						<div class="sf-rail-submit">
+							<h2>{translate key="plugins.themes.saffron.footer.authors"}</h2>
+							<p><a href="{url page="about" op="submissions"}">{translate key="plugins.themes.saffron.submitPaper"}</a></p>
+							<p><a href="{url page="about" op="submissions" anchor="authorGuidelines"}">{translate key="plugins.themes.saffron.link.guidelines"}</a></p>
+							{if $saffron.cfpUrl}<p><a href="{$saffron.cfpUrl|escape}">{translate key="plugins.themes.saffron.callForPapers"}</a></p>{/if}
+						</div>
+
+						{if $saffron.sinta && ($saffron.sinta.logo || $saffron.sinta.grade)}
+							<a class="sf-sinta-badge" href="{if $saffron.sinta.url}{$saffron.sinta.url|escape}{else}{$saffron.sinta.certificateUrl|escape}{/if}" target="_blank" rel="noopener">
+								{if $saffron.sinta.logo}
+									<img class="sf-sinta-badge__logo" src="{$saffron.sinta.logo|escape}" alt="SINTA">
+								{else}
+									<span class="sf-sinta-badge__mark" aria-hidden="true">{$saffron.sinta.grade|escape}</span>
+								{/if}
+								<span class="sf-sinta-badge__text">
+									<strong>
+										{if $saffron.sinta.grade}
+											{translate key="plugins.themes.saffron.sinta.accredited" grade=$saffron.sinta.grade|escape}
+										{else}
+											{translate key="plugins.themes.saffron.sinta.indexed"}
+										{/if}
+									</strong>
+									{if $saffron.sinta.decree}
+										<span>{$saffron.sinta.decree|escape}</span>
+									{/if}
+								</span>
+							</a>
+						{/if}
+
+						{if $saffron.show.tiles}
+							<nav class="sf-links" aria-labelledby="sfLinksTitle">
+								<h2 class="sf-rail-title" id="sfLinksTitle">{translate key="plugins.themes.saffron.section.tiles"}</h2>
+								<ul>
+									<li><a href="{url page="about" op=$saffron.teamOp}">{translate key="plugins.themes.saffron.link.editorialTeam"}</a></li>
+									<li><a href="{url page="issue" op="archive"}">{translate key="plugins.themes.saffron.link.archives"}</a></li>
+									<li><a href="{url page="announcement"}">{translate key="plugins.themes.saffron.link.announcements"}</a></li>
+									<li><a href="{url page="about" op="contact"}">{translate key="plugins.themes.saffron.link.contact"}</a></li>
+								</ul>
+							</nav>
+						{/if}
+					{/if}
+					{if $saffron.latest}
+						<nav class="sf-latest" aria-labelledby="sfLatestTitle">
+							<h2 class="sf-latest__title" id="sfLatestTitle">{translate key="plugins.themes.saffron.latestArticles"}</h2>
+							<ul>
+								{foreach from=$saffron.latest item=row}
+									<li><a href="{url page="article" op="view" path=$row.path}">{$row.title|strip_unsafe_html}</a></li>
+								{/foreach}
+							</ul>
+						</nav>
+					{/if}
+					{$sidebarCode}
+				</div><!-- pkp_sidebar.left -->
 			{/if}
 		</div><!-- pkp_structure_content -->
 
@@ -26,19 +79,13 @@
 			<section class="sf-logos" aria-label="{translate|escape key="plugins.themes.saffron.indexedIn"}">
 				<div class="sf-container">
 					<p class="sf-logos__title">{translate key="plugins.themes.saffron.indexedIn"}</p>
-					<div class="sf-logos__viewport">
+					<div class="sf-logos__list">
 						<div class="sf-logos__track">
 							{foreach from=$saffron.logos item=logo}
 								<span class="sf-logos__item">
 									{if $logo.url}<a href="{$logo.url|escape}" target="_blank" rel="noopener">{/if}
 									<img src="{$logo.image|escape}" alt="{$logo.name|escape}" loading="lazy">
 									{if $logo.url}</a>{/if}
-								</span>
-							{/foreach}
-							{* Second copy for the endless scroll; hidden from screen readers *}
-							{foreach from=$saffron.logos item=logo}
-								<span class="sf-logos__item" aria-hidden="true">
-									<img src="{$logo.image|escape}" alt="" loading="lazy">
 								</span>
 							{/foreach}
 						</div>
@@ -51,44 +98,21 @@
 			<a id="pkp_content_footer"></a>
 
 			<div class="sf-footer__main">
-				<div class="sf-container sf-footer__grid">
-					<div class="sf-footer__about">
-						<h2 class="sf-footer__name">
-							{if $currentContext}
-								{$currentContext->getLocalizedData('acronym')|default:$currentContext->getLocalizedName()|escape}
-							{else}
-								{$siteTitle|escape|default:$applicationName}
-							{/if}
-						</h2>
-						{if $currentContext}
-							<p class="sf-footer__fullname">{$currentContext->getLocalizedName()|escape}</p>
-							<ul class="sf-footer__facts">
-								{if $saffron.issnText}
-									<li><i class="bi bi-upc-scan" aria-hidden="true"></i> {$saffron.issnText|escape}</li>
-								{/if}
-								{if $currentContext->getData('publisherInstitution')}
-									<li><i class="bi bi-building" aria-hidden="true"></i> {$currentContext->getData('publisherInstitution')|escape}</li>
-								{/if}
-								{if $currentContext->getData('contactEmail')}
-									<li><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:{$currentContext->getData('contactEmail')|escape}">{$currentContext->getData('contactEmail')|escape}</a></li>
-								{/if}
-							</ul>
-						{/if}
-					</div>
-
+				<div class="sf-container">
+					<div class="sf-footer__grid">
 					{if $currentContext}
 						<div class="sf-footer__col">
-							<h2 class="sf-footer__heading">{translate key="plugins.themes.saffron.footer.journal"}</h2>
+							<h2 class="pkp_screen_reader">{translate key="plugins.themes.saffron.footer.journal"}</h2>
 							<ul>
 								<li><a href="{url page="about"}">{translate key="plugins.themes.saffron.link.about"}</a></li>
-								<li><a href="{url page="about" op="editorialTeam"}">{translate key="plugins.themes.saffron.link.editorialTeam"}</a></li>
+								<li><a href="{url page="about" op=$saffron.teamOp}">{translate key="plugins.themes.saffron.link.editorialTeam"}</a></li>
 								<li><a href="{url page="issue" op="current"}">{translate key="plugins.themes.saffron.link.currentIssue"}</a></li>
 								<li><a href="{url page="issue" op="archive"}">{translate key="plugins.themes.saffron.link.archives"}</a></li>
 								<li><a href="{url page="announcement"}">{translate key="plugins.themes.saffron.link.announcements"}</a></li>
 							</ul>
 						</div>
 						<div class="sf-footer__col">
-							<h2 class="sf-footer__heading">{translate key="plugins.themes.saffron.footer.authors"}</h2>
+							<h2 class="pkp_screen_reader">{translate key="plugins.themes.saffron.footer.authors"}</h2>
 							<ul>
 								<li><a href="{url page="about" op="submissions"}">{translate key="plugins.themes.saffron.link.submissions"}</a></li>
 								<li><a href="{url page="about" op="submissions" anchor="authorGuidelines"}">{translate key="plugins.themes.saffron.link.guidelines"}</a></li>
@@ -97,35 +121,42 @@
 								<li><a href="{url page="about" op="contact"}">{translate key="plugins.themes.saffron.link.contact"}</a></li>
 							</ul>
 						</div>
+						{if $saffron.social}
+							<div class="sf-footer__col">
+								<ul>
+									{foreach from=$saffron.social item=link}
+										<li><a href="{$link.url|escape}" target="_blank" rel="noopener">{$link.name|escape}</a></li>
+									{/foreach}
+								</ul>
+							</div>
+						{/if}
 					{/if}
-
-					{if $pageFooter}
-						<div class="sf-footer__custom pkp_footer_content">
-							{$pageFooter}
+						<div class="sf-footer__brandmark">
+							{if $currentContext}
+								{if $currentContext->getLocalizedData('acronym')}<span class="sf-brand__acronym">{$currentContext->getLocalizedData('acronym')|escape}</span>{/if}
+								<span class="sf-brand__name">{$currentContext->getLocalizedName()|escape}</span>
+							{else}
+								<span class="sf-brand__name">{$siteTitle|escape|default:$applicationName}</span>
+							{/if}
 						</div>
-					{/if}
+					</div>
+					<p class="sf-footer__copyright">
+						{if $saffron.issnText}<span>{$saffron.issnText|escape}</span>{/if}
+						<span>{translate key="plugins.themes.saffron.copyright"} &copy; {$saffron.year|escape} {if $currentContext}{$currentContext->getData('publisherInstitution')|default:$currentContext->getLocalizedName()|escape}{else}{$siteTitle|escape|default:$applicationName}{/if}</span>
+						{if $currentContext && $currentContext->getData('contactEmail')}<a href="mailto:{$currentContext->getData('contactEmail')|escape}">{$currentContext->getData('contactEmail')|escape}</a>{/if}
+					</p>
 				</div>
 			</div>
 
 			<div class="sf-footer__legal">
 				<div class="sf-container sf-footer__legal-inner">
-					<p class="sf-footer__copyright">
-						&copy; {$saffron.year|escape}
-						<strong>{if $currentContext}{$currentContext->getLocalizedName()|escape}{else}{$siteTitle|escape|default:$applicationName}{/if}</strong>
-					</p>
-					<div class="sf-footer__end">
-						{if $saffron.social}
-							<ul class="sf-social">
-								{foreach from=$saffron.social item=link}
-									<li><a href="{$link.url|escape}" target="_blank" rel="noopener"><i class="bi bi-{$link.icon|escape}" aria-hidden="true"></i><span class="pkp_screen_reader">{$link.name|escape}</span></a></li>
-								{/foreach}
-							</ul>
-						{/if}
-						<div class="sf-footer__brand pkp_brand_footer">
-							<a href="{url page="about" op="aboutThisPublishingSystem"}">
-								<img alt="{translate key="about.aboutThisPublishingSystem"}" src="{$baseUrl}/{$brandImage}">
-							</a>
-						</div>
+					<div class="sf-footer__custom pkp_footer_content">
+						{$pageFooter}
+					</div>
+					<div class="sf-footer__brand pkp_brand_footer">
+						<a href="{url page="about" op="aboutThisPublishingSystem"}">
+							<img alt="{translate key="about.aboutThisPublishingSystem"}" src="{$baseUrl}/{$brandImage}">
+						</a>
 					</div>
 				</div>
 			</div>

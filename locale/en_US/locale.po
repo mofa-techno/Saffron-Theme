@@ -10,37 +10,37 @@ msgid "plugins.themes.saffron.name"
 msgstr "Saffron"
 
 msgid "plugins.themes.saffron.description"
-msgstr "A bright journal theme with an orange-red gradient, a hero section, a call-for-papers box, quick-link tiles and a publication-steps section."
+msgstr "Academic journal theme in the style of a scholarly publisher: journal title banner, menu bar with search, issue cover beside the journal facts, article list and a side rail."
 
 msgid "plugins.themes.saffron.option.primaryColor"
 msgstr "Primary colour"
 
 msgid "plugins.themes.saffron.option.primaryColor.description"
-msgstr "Start colour of the gradient, used for buttons, icons and highlights."
+msgstr "Used for the journal title banner and the footer."
 
 msgid "plugins.themes.saffron.option.accentColor"
-msgstr "Gradient end colour"
+msgstr "Link and button colour"
 
 msgid "plugins.themes.saffron.option.accentColor.description"
-msgstr "End colour of the gradient on buttons and the journal title."
+msgstr "Used for links and buttons."
 
 msgid "plugins.themes.saffron.option.footerColor"
-msgstr "Footer colour"
+msgstr "Menu bar colour"
 
 msgid "plugins.themes.saffron.option.topbarText"
 msgstr "Top bar text"
 
 msgid "plugins.themes.saffron.option.topbarText.description"
-msgstr "Short line shown in the thin bar above the menu, e.g. \"Peer-reviewed, open access, multidisciplinary journal\". Leave empty to show the ISSN."
+msgstr "One short line in the white bar at the very top. Leave empty to show the publisher name."
 
 msgid "plugins.themes.saffron.option.heroTagline"
-msgstr "Homepage tagline"
+msgstr "Journal tagline"
 
 msgid "plugins.themes.saffron.option.heroTagline.description"
-msgstr "Shown under the journal title on the homepage."
+msgstr "Shown on the right side of the journal banner."
 
 msgid "plugins.themes.saffron.option.heroInfo"
-msgstr "Homepage information line"
+msgstr "Banner information line"
 
 msgid "plugins.themes.saffron.option.heroInfo.description"
 msgstr "E.g. \"e-ISSN 0000-0000 | Published monthly | Crossref DOI\". Leave empty to show the ISSN from the journal settings."
@@ -73,7 +73,7 @@ msgid "plugins.themes.saffron.option.indexingLogos"
 msgstr "Indexing logos"
 
 msgid "plugins.themes.saffron.option.indexingLogos.description"
-msgstr "One logo per line, written as \"image URL | link URL | name\". Upload the images first, for example under Website > Setup > Information or with the file manager. The logos scroll above the footer."
+msgstr "One logo per line, written as \"image URL | link URL | name\". Upload the images first. The logos are shown above the footer."
 
 msgid "plugins.themes.saffron.option.sintaUrl"
 msgstr "SINTA profile URL"
@@ -100,7 +100,7 @@ msgid "plugins.themes.saffron.option.sintaLogoUrl"
 msgstr "SINTA logo or badge image URL"
 
 msgid "plugins.themes.saffron.option.sintaLogoUrl.description"
-msgstr "Optional. Upload the SINTA logo or your accreditation badge first, then paste its URL here. It is shown in the homepage hero. Leave empty to show a built-in badge with the grade."
+msgstr "Optional. Upload the SINTA logo or accreditation badge first, then paste its URL here. It is shown in the homepage side rail. Leave empty to show the built-in badge with the grade."
 
 msgid "plugins.themes.saffron.sinta.indexed"
 msgstr "Indexed in SINTA"
@@ -151,16 +151,16 @@ msgid "plugins.themes.saffron.option.homeSections.description"
 msgstr "Choose which sections appear on the journal homepage."
 
 msgid "plugins.themes.saffron.option.section.features"
-msgstr "Highlights (four items under the title)"
+msgstr "Highlights (four links)"
 
 msgid "plugins.themes.saffron.option.section.about"
-msgstr "About the journal and journal information"
+msgstr "About the journal"
 
 msgid "plugins.themes.saffron.option.section.cfp"
 msgstr "Call for papers box"
 
 msgid "plugins.themes.saffron.option.section.tiles"
-msgstr "Quick-link tiles"
+msgstr "Quick links (side rail)"
 
 msgid "plugins.themes.saffron.option.section.procedure"
 msgstr "Publication procedure (four steps)"
@@ -172,7 +172,7 @@ msgid "plugins.themes.saffron.option.section.issue"
 msgstr "Current issue"
 
 msgid "plugins.themes.saffron.option.section.blocks"
-msgstr "Sidebar blocks (shown as cards under the content)"
+msgstr "OJS sidebar blocks (side rail)"
 
 msgid "plugins.themes.saffron.section.features"
 msgstr "Highlights"
@@ -320,3 +320,60 @@ msgstr "Chat on WhatsApp"
 
 msgid "plugins.themes.saffron.backToTop"
 msgstr "Back to top"
+
+msgid "plugins.themes.saffron.option.mastheadStyle"
+msgstr "Journal banner background"
+
+msgid "plugins.themes.saffron.option.mastheadStyle.description"
+msgstr "Choose white if the journal logo is dark."
+
+msgid "plugins.themes.saffron.option.mastheadStyle.auto"
+msgstr "Automatic (white when there is a logo)"
+
+msgid "plugins.themes.saffron.option.mastheadStyle.color"
+msgstr "Primary colour"
+
+msgid "plugins.themes.saffron.option.mastheadStyle.light"
+msgstr "White"
+
+msgid "plugins.themes.saffron.searchJournal"
+msgstr "Search this journal"
+
+msgid "plugins.themes.saffron.latestArticles"
+msgstr "Latest Articles"
+
+msgid "plugins.themes.saffron.viewArticle"
+msgstr "View article"
+
+msgid "plugins.themes.saffron.openAccess"
+msgstr "Open access"
+
+msgid "plugins.themes.saffron.pages"
+msgstr "pp. {$pages}"
+
+msgid "plugins.themes.saffron.copyright"
+msgstr "Copyright"
+
+msgid "plugins.themes.saffron.articleContents"
+msgstr "Article Contents"
+
+msgid "plugins.themes.saffron.authorNotes"
+msgstr "Author Notes"
+
+msgid "plugins.themes.saffron.cite"
+msgstr "Cite"
+
+msgid "plugins.themes.saffron.option.latestArticles"
+msgstr "Latest articles list"
+
+msgid "plugins.themes.saffron.option.latestArticles.description"
+msgstr "The five most recently published articles, in the side rail of public pages."
+
+msgid "plugins.themes.saffron.option.latestArticles.show"
+msgstr "Show"
+
+msgid "plugins.themes.saffron.option.latestArticles.hide"
+msgstr "Hide"
+
+msgid "plugins.themes.saffron.issueContents"
+msgstr "Table of Contents"

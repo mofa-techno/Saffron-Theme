@@ -14,13 +14,16 @@ trait SaffronThemeTrait
 {
     /** Default values of the theme options. */
     protected $saffronDefaults = [
-        'primaryColor' => '#EA580C',
-        'accentColor' => '#DC2626',
-        'footerColor' => '#485664',
+        'primaryColor' => '#2C3E62',
+        'accentColor' => '#0B6FAE',
+        'footerColor' => '#22304A',
     ];
 
     /** Homepage sections that can be switched on and off. */
     protected $saffronSections = ['features', 'about', 'cfp', 'tiles', 'procedure', 'announcements', 'issue', 'blocks'];
+
+    /** Public pages that show the list of latest articles in the side rail. */
+    protected $saffronRailPages = ['', 'index', 'issue', 'article', 'about', 'announcement', 'search', 'catalog'];
 
     /**
      * @copydoc ThemePlugin::init()
@@ -41,20 +44,19 @@ trait SaffronThemeTrait
         $primary = $this->saffronColor('primaryColor');
         $accent = $this->saffronColor('accentColor');
         $footer = $this->saffronColor('footerColor');
-        $link = $this->saffronShade($primary, -0.18);
 
         // Recolour the parent theme's own components (forms, buttons, links).
         $this->modifyStyle('stylesheet', ['addLessVariables' => join('', [
             '@bg-base:' . $primary . ';',
             '@text-bg-base:#fff;',
-            '@primary:' . $link . ';',
-            '@primary-lift:' . $accent . ';',
+            '@primary:' . $accent . ';',
+            '@primary-lift:' . $this->saffronShade($accent, -0.25) . ';',
         ])]);
 
         // Fonts and icons
         $this->addStyle(
             'saffronFonts',
-            'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap',
+            'https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap',
             ['baseUrl' => '']
         );
         $this->addStyle(
@@ -71,9 +73,11 @@ trait SaffronThemeTrait
                 . '--sf-primary:' . $primary . ';'
                 . '--sf-primary-rgb:' . $this->saffronRgb($primary) . ';'
                 . '--sf-accent:' . $accent . ';'
-                . '--sf-link:' . $link . ';'
+                . '--sf-primary-dark:' . $this->saffronShade($primary, -0.25) . ';'
+                . '--sf-link:' . $accent . ';'
+                . '--sf-link-dark:' . $this->saffronShade($accent, -0.25) . ';'
                 . '--sf-dark:' . $footer . ';'
-                . '--sf-dark-2:' . $this->saffronShade($footer, -0.2) . ';'
+                . '--sf-sub:' . $this->saffronShade($accent, 0.45) . ';'
                 . '}',
             ['inline' => true, 'priority' => 15]
         );
@@ -105,6 +109,28 @@ trait SaffronThemeTrait
         $this->addOption('footerColor', 'FieldColor', [
             'label' => $t('footerColor'),
             'default' => $this->saffronDefaults['footerColor'],
+        ]);
+
+        $this->addOption('mastheadStyle', 'FieldSelect', [
+            'label' => $t('mastheadStyle'),
+            'description' => $t('mastheadStyle.description'),
+            'options' => [
+                ['value' => 'auto', 'label' => $t('mastheadStyle.auto')],
+                ['value' => 'color', 'label' => $t('mastheadStyle.color')],
+                ['value' => 'light', 'label' => $t('mastheadStyle.light')],
+            ],
+            'default' => 'auto',
+        ]);
+
+        $this->addOption('latestArticles', 'FieldOptions', [
+            'type' => 'radio',
+            'label' => $t('latestArticles'),
+            'description' => $t('latestArticles.description'),
+            'options' => [
+                ['value' => 'show', 'label' => $t('latestArticles.show')],
+                ['value' => 'hide', 'label' => $t('latestArticles.hide')],
+            ],
+            'default' => 'show',
         ]);
 
         $textOptions = ['topbarText', 'heroTagline', 'heroInfo', 'cfpTitle'];
@@ -253,12 +279,23 @@ trait SaffronThemeTrait
             ? array_slice(array_values($announcements), 0, $numAnnouncements)
             : [];
 
+        $latest = $context
+            && in_array($requestedPage, $this->saffronRailPages)
+            && $this->getOption('latestArticles') !== 'hide'
+            ? $this->saffronLatestArticles($context)
+            : [];
+
         $templateMgr->assign('saffron', [
+            'isOjs33' => !class_exists('PKP\plugins\Hook'),
+            'latest' => $latest,
             'isHome' => $context && ($requestedPage === '' || $requestedPage === 'index'),
             'show' => $show,
             'topbarText' => trim((string) $this->getOption('topbarText')),
             'heroTagline' => trim((string) $this->getOption('heroTagline')),
             'heroInfo' => $heroInfo,
+            'heroInfoParts' => array_filter(array_map('trim', explode('|', $heroInfo)), 'strlen'),
+            'masthead' => (string) $this->getOption('mastheadStyle'),
+            'teamOp' => $this->saffronTeamOp(),
             'issnText' => join(' | ', $issns),
             'cfpTitle' => trim((string) $this->getOption('cfpTitle')),
             'cfpText' => trim((string) $this->getOption('cfpText')),
@@ -359,6 +396,50 @@ trait SaffronThemeTrait
         } else {
             \HookRegistry::register($hookName, $callback);
         }
+    }
+
+    /**
+     * The five most recently published articles, as [path, title] rows.
+     */
+    protected function saffronLatestArticles($context)
+    {
+        $published = 3; // STATUS_PUBLISHED
+        if (class_exists('APP\facades\Repo')) {
+            $submissions = \APP\facades\Repo::submission()
+                ->getCollector()
+                ->filterByContextIds([$context->getId()])
+                ->filterByStatus([$published])
+                ->orderBy('datePublished', 'DESC')
+                ->limit(5)
+                ->getMany();
+        } else {
+            $submissions = \Services::get('submission')->getMany([
+                'contextId' => $context->getId(),
+                'status' => $published,
+                'orderBy' => 'datePublished',
+                'orderDirection' => 'DESC',
+                'count' => 5,
+            ]);
+        }
+        $rows = [];
+        foreach ($submissions as $submission) {
+            $publication = $submission->getCurrentPublication();
+            if ($publication) {
+                $rows[] = [
+                    'path' => $submission->getBestId(),
+                    'title' => $publication->getLocalizedTitle(null, 'html'),
+                ];
+            }
+        }
+        return $rows;
+    }
+
+    /** The editorial team page moved to about/editorialMasthead in OJS 3.5. */
+    protected function saffronTeamOp()
+    {
+        return method_exists('PKP\pages\about\AboutContextHandler', 'editorialMasthead')
+            ? 'editorialMasthead'
+            : 'editorialTeam';
     }
 
     /** Accept only http(s) and site-relative URLs. */

@@ -10,37 +10,37 @@ msgid "plugins.themes.saffron.name"
 msgstr "Saffron"
 
 msgid "plugins.themes.saffron.description"
-msgstr "Tema jurnal cerah dengan gradasi oranye-merah, bagian hero, kotak call for papers, ubin tautan cepat, dan bagian langkah publikasi."
+msgstr "Tema jurnal akademik bergaya penerbit ilmiah: banner judul jurnal, bar menu dengan pencarian, sampul terbitan di samping informasi jurnal, daftar artikel, dan kolom samping."
 
 msgid "plugins.themes.saffron.option.primaryColor"
 msgstr "Warna utama"
 
 msgid "plugins.themes.saffron.option.primaryColor.description"
-msgstr "Warna awal gradasi, dipakai untuk tombol, ikon, dan sorotan."
+msgstr "Dipakai untuk banner judul jurnal dan footer."
 
 msgid "plugins.themes.saffron.option.accentColor"
-msgstr "Warna akhir gradasi"
+msgstr "Warna tautan dan tombol"
 
 msgid "plugins.themes.saffron.option.accentColor.description"
-msgstr "Warna akhir gradasi pada tombol dan judul jurnal."
+msgstr "Dipakai untuk tautan dan tombol."
 
 msgid "plugins.themes.saffron.option.footerColor"
-msgstr "Warna footer"
+msgstr "Warna bar menu"
 
 msgid "plugins.themes.saffron.option.topbarText"
 msgstr "Teks top bar"
 
 msgid "plugins.themes.saffron.option.topbarText.description"
-msgstr "Satu baris singkat di bar tipis di atas menu, misalnya \"Jurnal multidisiplin, peer-reviewed, akses terbuka\". Kosongkan untuk menampilkan ISSN."
+msgstr "Satu baris singkat di bar putih paling atas. Kosongkan untuk menampilkan nama penerbit."
 
 msgid "plugins.themes.saffron.option.heroTagline"
-msgstr "Tagline beranda"
+msgstr "Tagline jurnal"
 
 msgid "plugins.themes.saffron.option.heroTagline.description"
-msgstr "Tampil di bawah judul jurnal di beranda."
+msgstr "Tampil di sisi kanan banner jurnal."
 
 msgid "plugins.themes.saffron.option.heroInfo"
-msgstr "Baris informasi beranda"
+msgstr "Baris informasi banner"
 
 msgid "plugins.themes.saffron.option.heroInfo.description"
 msgstr "Misalnya \"e-ISSN 0000-0000 | Terbit setiap bulan | DOI Crossref\". Kosongkan untuk menampilkan ISSN dari pengaturan jurnal."
@@ -73,7 +73,7 @@ msgid "plugins.themes.saffron.option.indexingLogos"
 msgstr "Logo pengindeks"
 
 msgid "plugins.themes.saffron.option.indexingLogos.description"
-msgstr "Satu logo per baris, ditulis \"URL gambar | URL tautan | nama\". Unggah gambarnya lebih dulu. Logo akan bergulir di atas footer."
+msgstr "Satu logo per baris, ditulis \"URL gambar | URL tautan | nama\". Unggah gambarnya lebih dulu. Logo tampil di atas footer."
 
 msgid "plugins.themes.saffron.option.sintaUrl"
 msgstr "URL profil SINTA"
@@ -100,7 +100,7 @@ msgid "plugins.themes.saffron.option.sintaLogoUrl"
 msgstr "URL gambar logo atau lencana SINTA"
 
 msgid "plugins.themes.saffron.option.sintaLogoUrl.description"
-msgstr "Opsional. Unggah logo SINTA atau lencana akreditasi jurnal lebih dulu, lalu tempel URL-nya di sini. Gambar tampil di hero beranda. Kosongkan untuk menampilkan lencana bawaan berisi peringkat."
+msgstr "Opsional. Unggah logo SINTA atau lencana akreditasi jurnal lebih dulu, lalu tempel URL-nya di sini. Gambar tampil di kolom samping beranda. Kosongkan untuk menampilkan lencana bawaan berisi peringkat."
 
 msgid "plugins.themes.saffron.sinta.indexed"
 msgstr "Terindeks di SINTA"
@@ -151,16 +151,16 @@ msgid "plugins.themes.saffron.option.homeSections.description"
 msgstr "Pilih bagian yang tampil di beranda jurnal."
 
 msgid "plugins.themes.saffron.option.section.features"
-msgstr "Sorotan (empat butir di bawah judul)"
+msgstr "Sorotan (empat tautan)"
 
 msgid "plugins.themes.saffron.option.section.about"
-msgstr "Tentang jurnal dan informasi jurnal"
+msgstr "Tentang jurnal"
 
 msgid "plugins.themes.saffron.option.section.cfp"
 msgstr "Kotak call for papers"
 
 msgid "plugins.themes.saffron.option.section.tiles"
-msgstr "Ubin tautan cepat"
+msgstr "Tautan cepat (kolom samping)"
 
 msgid "plugins.themes.saffron.option.section.procedure"
 msgstr "Prosedur publikasi (empat langkah)"
@@ -172,7 +172,7 @@ msgid "plugins.themes.saffron.option.section.issue"
 msgstr "Terbitan terkini"
 
 msgid "plugins.themes.saffron.option.section.blocks"
-msgstr "Blok sidebar (tampil sebagai kartu di bawah konten)"
+msgstr "Blok sidebar OJS (kolom samping)"
 
 msgid "plugins.themes.saffron.section.features"
 msgstr "Sorotan"
@@ -320,3 +320,60 @@ msgstr "Chat lewat WhatsApp"
 
 msgid "plugins.themes.saffron.backToTop"
 msgstr "Kembali ke atas"
+
+msgid "plugins.themes.saffron.option.mastheadStyle"
+msgstr "Latar banner jurnal"
+
+msgid "plugins.themes.saffron.option.mastheadStyle.description"
+msgstr "Pilih putih jika logo jurnal berwarna gelap."
+
+msgid "plugins.themes.saffron.option.mastheadStyle.auto"
+msgstr "Otomatis (putih jika ada logo)"
+
+msgid "plugins.themes.saffron.option.mastheadStyle.color"
+msgstr "Warna utama"
+
+msgid "plugins.themes.saffron.option.mastheadStyle.light"
+msgstr "Putih"
+
+msgid "plugins.themes.saffron.searchJournal"
+msgstr "Cari di jurnal ini"
+
+msgid "plugins.themes.saffron.latestArticles"
+msgstr "Artikel Terbaru"
+
+msgid "plugins.themes.saffron.viewArticle"
+msgstr "Lihat artikel"
+
+msgid "plugins.themes.saffron.openAccess"
+msgstr "Akses terbuka"
+
+msgid "plugins.themes.saffron.pages"
+msgstr "hlm. {$pages}"
+
+msgid "plugins.themes.saffron.copyright"
+msgstr "Hak cipta"
+
+msgid "plugins.themes.saffron.articleContents"
+msgstr "Isi Artikel"
+
+msgid "plugins.themes.saffron.authorNotes"
+msgstr "Catatan Penulis"
+
+msgid "plugins.themes.saffron.cite"
+msgstr "Kutip"
+
+msgid "plugins.themes.saffron.option.latestArticles"
+msgstr "Daftar artikel terbaru"
+
+msgid "plugins.themes.saffron.option.latestArticles.description"
+msgstr "Lima artikel yang paling akhir terbit, di kolom samping halaman publik."
+
+msgid "plugins.themes.saffron.option.latestArticles.show"
+msgstr "Tampilkan"
+
+msgid "plugins.themes.saffron.option.latestArticles.hide"
+msgstr "Sembunyikan"
+
+msgid "plugins.themes.saffron.issueContents"
+msgstr "Daftar Isi"
