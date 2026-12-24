@@ -364,10 +364,10 @@ msgid "plugins.themes.saffron.cite"
 msgstr "Cite"
 
 msgid "plugins.themes.saffron.option.latestArticles"
-msgstr "Latest articles list"
+msgstr "Latest and most read articles"
 
 msgid "plugins.themes.saffron.option.latestArticles.description"
-msgstr "The five most recently published articles, in the side rail of public pages."
+msgstr "The five most recently published articles and the five most read in the past year, in the side rail of public pages."
 
 msgid "plugins.themes.saffron.option.latestArticles.show"
 msgstr "Show"
@@ -380,3 +380,18 @@ msgstr "Table of Contents"
 
 msgid "plugins.themes.saffron.issueEmpty"
 msgstr "The articles of this issue are not available yet."
+
+msgid "plugins.themes.saffron.mostRead"
+msgstr "Most Read"
+
+msgid "plugins.themes.saffron.articlesFrom"
+msgstr "Articles from {$issue}"
+
+msgid "plugins.themes.saffron.share"
+msgstr "Share"
+
+msgid "plugins.themes.saffron.copyLink"
+msgstr "Copy link"
+
+msgid "plugins.themes.saffron.linkCopied"
+msgstr "Link copied"

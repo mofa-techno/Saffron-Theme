@@ -279,14 +279,21 @@ trait SaffronThemeTrait
             ? array_slice(array_values($announcements), 0, $numAnnouncements)
             : [];
 
-        $latest = $context
-            && in_array($requestedPage, $this->saffronRailPages)
-            && $this->getOption('latestArticles') !== 'hide'
-            ? $this->saffronLatestArticles($context)
-            : [];
-
         $isHome = $context && ($requestedPage === '' || $requestedPage === 'index');
         $issue = $isHome ? $templateMgr->getTemplateVars('issue') : null;
+        $hasIssueArticles = $this->saffronHasArticles($templateMgr->getTemplateVars('publishedSubmissions'));
+
+        $showLatest = $context
+            && in_array($requestedPage, $this->saffronRailPages)
+            && $this->getOption('latestArticles') !== 'hide';
+        $needsFilledIssue = $isHome && $issue && !$hasIssueArticles && $show['issue'];
+        $newest = $showLatest || $needsFilledIssue ? $this->saffronNewestSubmissions($context) : [];
+        $latest = $showLatest ? $this->saffronArticleRows(array_slice($newest, 0, 5)) : [];
+        $mostRead = $latest ? $this->saffronArticleRows($this->saffronMostRead($context)) : [];
+        $filledIssue = $needsFilledIssue ? $this->saffronFilledIssue($context, $newest) : null;
+
+        $issues = $requestedPage === 'issue' ? $templateMgr->getTemplateVars('issues') : null;
+
         $journalInfo = $this->saffronJournalInfo($context);
         $description = $isHome ? (string) $context->getLocalizedData('description') : '';
         if ($description !== '' && trim((string) $this->getOption('journalInfo')) === '') {
@@ -300,7 +307,12 @@ trait SaffronThemeTrait
         $templateMgr->assign('saffron', [
             'description' => $description,
             'hasIssueCover' => $this->saffronHasCover($issue),
-            'hasIssueArticles' => $this->saffronHasArticles($templateMgr->getTemplateVars('publishedSubmissions')),
+            'hasIssueArticles' => $hasIssueArticles,
+            'filledIssue' => $filledIssue ? $filledIssue[0] : null,
+            'filledIssueSections' => $filledIssue ? $filledIssue[1] : [],
+            'archive' => is_array($issues) ? $this->saffronArchive($issues) : [],
+            'brand' => $context ? $this->saffronBrand($context) : null,
+            'mostRead' => $mostRead,
             'isOjs33' => !class_exists('PKP\plugins\Hook'),
             'latest' => $latest,
             'isHome' => $isHome,
@@ -506,39 +518,172 @@ trait SaffronThemeTrait
     }
 
     /**
-     * The five most recently published articles, as [path, title] rows.
+     * Published submissions of a journal, newest first.
+     *
+     * @return array
      */
-    protected function saffronLatestArticles($context)
+    protected function saffronNewestSubmissions($context)
     {
         $published = 3; // STATUS_PUBLISHED
+        $count = 20; // More than shown, because many can share one date
         if (class_exists('APP\facades\Repo')) {
-            $submissions = \APP\facades\Repo::submission()
+            $found = \APP\facades\Repo::submission()
                 ->getCollector()
                 ->filterByContextIds([$context->getId()])
                 ->filterByStatus([$published])
                 ->orderBy('datePublished', 'DESC')
-                ->limit(5)
+                ->limit($count)
                 ->getMany();
         } else {
-            $submissions = \Services::get('submission')->getMany([
+            $found = \Services::get('submission')->getMany([
                 'contextId' => $context->getId(),
                 'status' => $published,
                 'orderBy' => 'datePublished',
                 'orderDirection' => 'DESC',
-                'count' => 5,
+                'count' => $count,
             ]);
         }
-        $rows = [];
-        foreach ($submissions as $submission) {
-            $publication = $submission->getCurrentPublication();
-            if ($publication) {
-                $rows[] = [
-                    'path' => $submission->getBestId(),
-                    'title' => $publication->getLocalizedTitle(null, 'html'),
-                ];
+        $submissions = [];
+        foreach ($found as $submission) {
+            if ($submission->getCurrentPublication()) {
+                $submissions[] = $submission;
             }
         }
+        usort($submissions, function ($a, $b) {
+            return [$b->getCurrentPublication()->getData('datePublished'), $b->getId()]
+                <=> [$a->getCurrentPublication()->getData('datePublished'), $a->getId()];
+        });
+        return $submissions;
+    }
+
+    /** [path, title] rows for a list of article links. */
+    protected function saffronArticleRows($submissions)
+    {
+        $rows = [];
+        foreach ($submissions as $submission) {
+            $rows[] = [
+                'path' => $submission->getBestId(),
+                'title' => $submission->getCurrentPublication()->getLocalizedTitle(null, 'html'),
+            ];
+        }
         return $rows;
+    }
+
+    /**
+     * The five articles with the most page views in the past year.
+     *
+     * Adding up the statistics is slow on a large journal, so the result is
+     * kept in the plugin settings and renewed once a day.
+     */
+    protected function saffronMostRead($context)
+    {
+        $contextId = $context->getId();
+        $cache = json_decode((string) $this->getSetting($contextId, 'mostReadCache'), true);
+        if (!is_array($cache) || !isset($cache['time'], $cache['ids']) || $cache['time'] < time() - 86400) {
+            $cache = ['time' => time(), 'ids' => []];
+            try {
+                $cache['ids'] = $this->saffronMostReadIds($contextId);
+                $this->updateSetting($contextId, 'mostReadCache', json_encode($cache), 'string');
+            } catch (\Throwable $e) {
+                error_log('Saffron theme: ' . $e->getMessage());
+            }
+        }
+
+        $submissions = [];
+        foreach ($cache['ids'] as $id) {
+            $submission = class_exists('APP\facades\Repo')
+                ? \APP\facades\Repo::submission()->get((int) $id)
+                : \Services::get('submission')->get((int) $id);
+            if ($submission
+                && (int) $submission->getData('contextId') === (int) $contextId
+                && (int) $submission->getData('status') === 3
+                && $submission->getCurrentPublication()) {
+                $submissions[] = $submission;
+            }
+        }
+        return array_slice($submissions, 0, 5);
+    }
+
+    /** Ids of the most viewed submissions; a few extra in case some are withdrawn. */
+    protected function saffronMostReadIds($contextId)
+    {
+        $args = [
+            'contextIds' => [$contextId],
+            'dateStart' => date('Y-m-d', strtotime('-1 year')),
+            'dateEnd' => date('Y-m-d', strtotime('yesterday')),
+            'assocTypes' => [1048585], // ASSOC_TYPE_SUBMISSION
+            'count' => 10,
+        ];
+        if (!class_exists('PKP\plugins\Hook')) {
+            $rows = \Services::get('stats')->getOrderedObjects('submission_id', 'DESC', $args);
+            return array_column($rows, 'id');
+        }
+        $service = class_exists('APP\core\Services')
+            ? \APP\core\Services::get('publicationStats')
+            : app()->get('publicationStats');
+        $ids = [];
+        foreach ($service->getTotals($args) as $row) {
+            $ids[] = (int) $row->submission_id;
+        }
+        return array_slice($ids, 0, 10);
+    }
+
+    /**
+     * The newest published issue that has articles, for the homepage of a
+     * journal whose current issue is still empty.
+     *
+     * @return array|null [issue, sections]
+     */
+    protected function saffronFilledIssue($context, $submissions)
+    {
+        $tried = [];
+        foreach ($submissions as $submission) {
+            $issueId = (int) $submission->getCurrentPublication()->getData('issueId');
+            if (!$issueId || isset($tried[$issueId])) {
+                continue;
+            }
+            $tried[$issueId] = true;
+            if (class_exists('APP\facades\Repo')) {
+                $issue = \APP\facades\Repo::issue()->get($issueId);
+                $sections = \APP\facades\Repo::submission()->getInSections($issueId, $context->getId());
+            } else {
+                $issue = \DAORegistry::getDAO('IssueDAO')->getById($issueId, $context->getId());
+                $sections = \Services::get('submission')->getInSections($issueId, $context->getId());
+            }
+            if ($issue && $issue->getPublished() && $this->saffronHasArticles($sections)) {
+                return [$issue, $sections];
+            }
+        }
+        return null;
+    }
+
+    /** The issues of an archive page, grouped by year, newest year first. */
+    protected function saffronArchive($issues)
+    {
+        $groups = [];
+        foreach ($issues as $issue) {
+            $year = (int) ($issue->getYear() ?: substr((string) $issue->getDatePublished(), 0, 4));
+            $groups[$year]['year'] = $year;
+            $groups[$year]['issues'][] = ['issue' => $issue, 'hasCover' => $this->saffronHasCover($issue)];
+        }
+        krsort($groups);
+        return $groups;
+    }
+
+    /**
+     * The journal name in two parts for the banner. A name like
+     * "Refleksi: Jurnal Penelitian Tindakan" with "Refleksi" as its acronym
+     * is not repeated in full below the acronym.
+     */
+    protected function saffronBrand($context)
+    {
+        $name = trim((string) $context->getLocalizedName());
+        $acronym = trim((string) $context->getLocalizedData('acronym'));
+        if ($acronym === '' || mb_strtolower($acronym) === mb_strtolower($name)) {
+            return ['acronym' => '', 'name' => $name];
+        }
+        $rest = preg_replace('/^' . preg_quote($acronym, '/') . '\s*[:\-\x{2013}\x{2014}|]\s*/iu', '', $name);
+        return ['acronym' => $acronym, 'name' => $rest !== null && $rest !== '' ? $rest : $name];
     }
 
     /** The editorial team page moved to about/editorialMasthead in OJS 3.5. */

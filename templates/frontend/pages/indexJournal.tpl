@@ -69,10 +69,16 @@
 	{if $saffron.show.issue && $issue}
 		<section class="sf-issue" id="homepageIssue">
 			<header class="sf-section-head">
-				<h2 class="sf-section-title">{translate key="plugins.themes.saffron.issueContents"}</h2>
+				{if !$saffron.hasIssueArticles && $saffron.filledIssue}
+					<h2 class="sf-section-title">{translate key="plugins.themes.saffron.articlesFrom" issue=$saffron.filledIssue->getIssueSeries()|escape}</h2>
+				{else}
+					<h2 class="sf-section-title">{translate key="plugins.themes.saffron.issueContents"}</h2>
+				{/if}
 			</header>
 			{if $saffron.hasIssueArticles}
 				{include file="frontend/objects/issue_toc.tpl" heading="h3"}
+			{elseif $saffron.filledIssue}
+				{include file="frontend/objects/issue_toc.tpl" heading="h3" issue=$saffron.filledIssue publishedSubmissions=$saffron.filledIssueSections issueGalleys=[]}
 			{else}
 				<p class="sf-issue__empty">{translate key="plugins.themes.saffron.issueEmpty"}</p>
 			{/if}

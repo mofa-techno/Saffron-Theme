@@ -61,12 +61,24 @@
 					{/if}
 					{if $saffron.latest}
 						<nav class="sf-latest" aria-labelledby="sfLatestTitle">
-							<h2 class="sf-latest__title" id="sfLatestTitle">{translate key="plugins.themes.saffron.latestArticles"}</h2>
-							<ul>
-								{foreach from=$saffron.latest item=row}
-									<li><a href="{url page="article" op="view" path=$row.path}">{$row.title|strip_unsafe_html}</a></li>
-								{/foreach}
-							</ul>
+							<div class="sf-latest__panel">
+								<h2 class="sf-latest__title" id="sfLatestTitle">{translate key="plugins.themes.saffron.latestArticles"}</h2>
+								<ul>
+									{foreach from=$saffron.latest item=row}
+										<li><a href="{url page="article" op="view" path=$row.path}">{$row.title|strip_unsafe_html}</a></li>
+									{/foreach}
+								</ul>
+							</div>
+							{if $saffron.mostRead}
+								<div class="sf-latest__panel">
+									<h2 class="sf-latest__title">{translate key="plugins.themes.saffron.mostRead"}</h2>
+									<ul>
+										{foreach from=$saffron.mostRead item=row}
+											<li><a href="{url page="article" op="view" path=$row.path}">{$row.title|strip_unsafe_html}</a></li>
+										{/foreach}
+									</ul>
+								</div>
+							{/if}
 						</nav>
 					{/if}
 					{$sidebarCode}
@@ -133,8 +145,8 @@
 					{/if}
 						<div class="sf-footer__brandmark">
 							{if $currentContext}
-								{if $currentContext->getLocalizedData('acronym')}<span class="sf-brand__acronym">{$currentContext->getLocalizedData('acronym')|escape}</span>{/if}
-								<span class="sf-brand__name">{$currentContext->getLocalizedName()|escape}</span>
+								{if $saffron.brand.acronym}<span class="sf-brand__acronym">{$saffron.brand.acronym|escape}</span>{/if}
+								<span class="sf-brand__name">{$saffron.brand.name|escape}</span>
 							{else}
 								<span class="sf-brand__name">{$siteTitle|escape|default:$applicationName}</span>
 							{/if}

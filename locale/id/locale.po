@@ -364,10 +364,10 @@ msgid "plugins.themes.saffron.cite"
 msgstr "Kutip"
 
 msgid "plugins.themes.saffron.option.latestArticles"
-msgstr "Daftar artikel terbaru"
+msgstr "Daftar artikel terbaru dan paling dibaca"
 
 msgid "plugins.themes.saffron.option.latestArticles.description"
-msgstr "Lima artikel yang paling akhir terbit, di kolom samping halaman publik."
+msgstr "Lima artikel yang paling akhir terbit dan lima yang paling banyak dibaca dalam setahun terakhir, di kolom samping halaman publik."
 
 msgid "plugins.themes.saffron.option.latestArticles.show"
 msgstr "Tampilkan"
@@ -380,3 +380,18 @@ msgstr "Daftar Isi"
 
 msgid "plugins.themes.saffron.issueEmpty"
 msgstr "Artikel untuk terbitan ini belum tersedia."
+
+msgid "plugins.themes.saffron.mostRead"
+msgstr "Paling Dibaca"
+
+msgid "plugins.themes.saffron.articlesFrom"
+msgstr "Artikel dari {$issue}"
+
+msgid "plugins.themes.saffron.share"
+msgstr "Bagikan"
+
+msgid "plugins.themes.saffron.copyLink"
+msgstr "Salin tautan"
+
+msgid "plugins.themes.saffron.linkCopied"
+msgstr "Tautan disalin"

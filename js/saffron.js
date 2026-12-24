@@ -119,9 +119,8 @@
 			cite.appendChild(document.createTextNode(body.getAttribute('data-label-cite')));
 			tools.appendChild(cite);
 		}
-		if (tools.children.length) {
-			head.appendChild(tools);
-		}
+		tools.appendChild(shareMenu(title.textContent.trim()));
+		head.appendChild(tools);
 		main.insertBefore(head, authors ? authors.nextSibling : main.firstChild);
 
 		if (abstract && keywords) {
@@ -156,6 +155,127 @@
 		article.classList.add('is-arranged');
 	}
 
+	/** "Share" menu made of plain links, so no script of those sites is loaded. */
+	function shareMenu(title) {
+		var body = document.body;
+		var url = window.location.href.split('#')[0];
+		var u = encodeURIComponent(url);
+		var t = encodeURIComponent(title);
+		var menu = document.createElement('details');
+		menu.className = 'sf-share';
+		var summary = document.createElement('summary');
+		summary.innerHTML = '<i class="bi bi-share" aria-hidden="true"></i> ';
+		summary.appendChild(document.createTextNode(body.getAttribute('data-label-share')));
+		menu.appendChild(summary);
+		var list = document.createElement('ul');
+		menu.appendChild(list);
+
+		function add(icon, label, node) {
+			node.innerHTML = '<i class="bi bi-' + icon + '" aria-hidden="true"></i> ';
+			var text = document.createElement('span');
+			text.textContent = label;
+			node.appendChild(text);
+			var li = document.createElement('li');
+			li.appendChild(node);
+			list.appendChild(li);
+			return text;
+		}
+
+		[
+			['whatsapp', 'WhatsApp', 'https://wa.me/?text=' + t + '%20' + u],
+			['facebook', 'Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + u],
+			['twitter-x', 'X', 'https://twitter.com/intent/tweet?text=' + t + '&url=' + u],
+			['linkedin', 'LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + u],
+			['envelope', 'Email', 'mailto:?subject=' + t + '&body=' + u]
+		].forEach(function (item) {
+			var a = document.createElement('a');
+			a.href = item[2];
+			if (item[2].indexOf('http') === 0) {
+				a.target = '_blank';
+				a.rel = 'noopener';
+			}
+			add(item[0], item[1], a);
+		});
+
+		// The clipboard only exists on https pages
+		if (navigator.clipboard) {
+			var copy = document.createElement('button');
+			copy.type = 'button';
+			var copyText = add('link-45deg', body.getAttribute('data-label-copy'), copy);
+			copyText.setAttribute('aria-live', 'polite');
+			copy.addEventListener('click', function () {
+				navigator.clipboard.writeText(url).then(function () {
+					copyText.textContent = body.getAttribute('data-label-copied');
+				});
+			});
+		}
+
+		document.addEventListener('click', function (event) {
+			if (!menu.contains(event.target)) {
+				menu.open = false;
+			}
+		});
+		menu.addEventListener('keydown', function (event) {
+			if (event.key === 'Escape') {
+				menu.open = false;
+				summary.focus();
+			}
+		});
+		return menu;
+	}
+
+	/** "Latest" and "Most read" as tabs. Without scripts both lists are shown. */
+	function articleTabs() {
+		var nav = document.querySelector('.sf-latest');
+		var panels = nav ? nav.querySelectorAll('.sf-latest__panel') : [];
+		if (panels.length < 2) {
+			return;
+		}
+		var bar = document.createElement('div');
+		bar.className = 'sf-tabs';
+		bar.setAttribute('role', 'tablist');
+		var tabs = [];
+
+		function select(index, focus) {
+			tabs.forEach(function (tab, i) {
+				tab.setAttribute('aria-selected', i === index ? 'true' : 'false');
+				tab.tabIndex = i === index ? 0 : -1;
+				panels[i].hidden = i !== index;
+			});
+			if (focus) {
+				tabs[index].focus();
+			}
+		}
+
+		Array.prototype.forEach.call(panels, function (panel, i) {
+			var heading = panel.querySelector('.sf-latest__title');
+			var tab = document.createElement('button');
+			tab.type = 'button';
+			tab.className = 'sf-tabs__tab';
+			tab.id = 'sfArticleTab' + i;
+			tab.textContent = heading.textContent.trim();
+			tab.setAttribute('role', 'tab');
+			tab.setAttribute('aria-controls', 'sfArticlePanel' + i);
+			panel.id = 'sfArticlePanel' + i;
+			panel.setAttribute('role', 'tabpanel');
+			panel.setAttribute('aria-labelledby', tab.id);
+			heading.className = 'pkp_screen_reader';
+			tab.addEventListener('click', function () {
+				select(i);
+			});
+			tab.addEventListener('keydown', function (event) {
+				if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+					event.preventDefault();
+					select((i + 1) % panels.length, true);
+				}
+			});
+			tabs.push(tab);
+			bar.appendChild(tab);
+		});
+		nav.insertBefore(bar, nav.firstChild);
+		select(0);
+	}
+
 	/** Leave out covers whose image file is missing. */
 	function hideBrokenCovers() {
 		var images = document.querySelectorAll('.obj_issue_toc .cover img, .obj_issue_summary .cover img, .obj_article_summary .cover img, .obj_article_details .cover_image img');
@@ -177,6 +297,7 @@
 	ready(function () {
 		hideBrokenCovers();
 		arrangeArticle();
+		articleTabs();
 
 		var header = document.querySelector('.sf-header');
 		var nav = document.getElementById('sfNav');

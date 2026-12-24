@@ -44,7 +44,7 @@
 <html lang="{$currentLocale|replace:"_":"-"}" xml:lang="{$currentLocale|replace:"_":"-"}">
 {if !$pageTitleTranslated}{capture assign="pageTitleTranslated"}{translate key=$pageTitle}{/capture}{/if}
 {include file="frontend/components/headerHead.tpl"}
-<body data-journal="{if $currentContext}{$currentContext->getLocalizedName()|escape}{/if}" data-label-contents="{translate|escape key="plugins.themes.saffron.articleContents"}" data-label-notes="{translate|escape key="plugins.themes.saffron.authorNotes"}" data-label-cite="{translate|escape key="plugins.themes.saffron.cite"}" class="saffron{if $currentContext && $currentContext->getData('publishingMode')|intval === 0} sf-open-access{/if} pkp_page_{$requestedPage|escape|default:"index"} pkp_op_{$requestedOp|escape|default:"index"}{if $showingLogo} has_site_logo{/if}{if $sfHome} sf-is-home{/if}" dir="{$currentLocaleLangDir|escape|default:"ltr"}">
+<body data-journal="{if $currentContext}{$currentContext->getLocalizedName()|escape}{/if}" data-label-contents="{translate|escape key="plugins.themes.saffron.articleContents"}" data-label-notes="{translate|escape key="plugins.themes.saffron.authorNotes"}" data-label-cite="{translate|escape key="plugins.themes.saffron.cite"}" data-label-share="{translate|escape key="plugins.themes.saffron.share"}" data-label-copy="{translate|escape key="plugins.themes.saffron.copyLink"}" data-label-copied="{translate|escape key="plugins.themes.saffron.linkCopied"}" class="saffron{if $currentContext && $currentContext->getData('publishingMode')|intval === 0} sf-open-access{/if} pkp_page_{$requestedPage|escape|default:"index"} pkp_op_{$requestedOp|escape|default:"index"}{if $showingLogo} has_site_logo{/if}{if $sfHome} sf-is-home{/if}" dir="{$currentLocaleLangDir|escape|default:"ltr"}">
 
 	<div class="pkp_structure_page">
 
@@ -78,10 +78,10 @@
 								<a href="{$homeUrl}" class="sf-brand__logo is_img">
 									<img src="{$publicFilesDir}/{$displayPageHeaderLogo.uploadName|escape:"url"}" width="{$displayPageHeaderLogo.width|escape}" height="{$displayPageHeaderLogo.height|escape}" alt="{if $displayPageHeaderLogo.altText != ''}{$displayPageHeaderLogo.altText|escape}{elseif $displayPageHeaderTitle}{$displayPageHeaderTitle|escape}{elseif $currentContext}{$currentContext->getLocalizedName()|escape}{/if}" />
 								</a>
-							{elseif $currentContext && $currentContext->getLocalizedData('acronym')}
+							{elseif $saffron.brand && $saffron.brand.acronym}
 								<a href="{$homeUrl}" class="sf-brand__text is_text">
-									<span class="sf-brand__acronym">{$currentContext->getLocalizedData('acronym')|escape}</span>
-									<span class="sf-brand__name">{$currentContext->getLocalizedName()|escape}</span>
+									<span class="sf-brand__acronym">{$saffron.brand.acronym|escape}</span>
+									<span class="sf-brand__name">{$saffron.brand.name|escape}</span>
 								</a>
 							{elseif $displayPageHeaderTitle}
 								<a href="{$homeUrl}" class="sf-brand__text is_text">{$displayPageHeaderTitle|escape}</a>
