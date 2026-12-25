@@ -413,3 +413,36 @@ msgstr "Menurut nomor halaman"
 
 msgid "plugins.themes.saffron.option.articleOrder.manual"
 msgstr "Menurut urutan yang diatur di menu Issues"
+
+msgid "plugins.themes.saffron.option.crossmark"
+msgstr "Tombol Crossmark"
+
+msgid "plugins.themes.saffron.option.crossmark.description"
+msgstr "Tampil di atas judul artikel yang punya DOI. Crossmark baru berfungsi setelah DOI artikel didaftarkan ke Crossref bersama DOI halaman kebijakan pembaruan."
+
+msgid "plugins.themes.saffron.option.crossmark.auto"
+msgstr "Otomatis: hanya jika artikel sudah punya data Crossmark di Crossref"
+
+msgid "plugins.themes.saffron.option.crossmark.show"
+msgstr "Selalu tampil"
+
+msgid "plugins.themes.saffron.option.crossmark.hide"
+msgstr "Sembunyikan"
+
+msgid "plugins.themes.saffron.option.dimensions"
+msgstr "Jumlah sitasi Dimensions"
+
+msgid "plugins.themes.saffron.option.dimensions.description"
+msgstr "Lencana sitasi dari Dimensions di halaman artikel yang punya DOI."
+
+msgid "plugins.themes.saffron.option.dimensions.show"
+msgstr "Selalu tampil, termasuk jika sitasinya nol"
+
+msgid "plugins.themes.saffron.option.dimensions.cited"
+msgstr "Hanya jika sudah disitasi"
+
+msgid "plugins.themes.saffron.option.dimensions.hide"
+msgstr "Sembunyikan"
+
+msgid "plugins.themes.saffron.crossmark"
+msgstr "Periksa pembaruan artikel lewat Crossmark"
