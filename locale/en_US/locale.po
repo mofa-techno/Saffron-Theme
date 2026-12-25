@@ -413,3 +413,36 @@ msgstr "By page number"
 
 msgid "plugins.themes.saffron.option.articleOrder.manual"
 msgstr "As arranged in the Issues menu"
+
+msgid "plugins.themes.saffron.option.crossmark"
+msgstr "Crossmark button"
+
+msgid "plugins.themes.saffron.option.crossmark.description"
+msgstr "Shown above the title of articles that have a DOI. Crossmark only works once the DOI is registered with Crossref together with the DOI of your update policy page."
+
+msgid "plugins.themes.saffron.option.crossmark.auto"
+msgstr "Automatic: only when Crossref holds Crossmark data for the article"
+
+msgid "plugins.themes.saffron.option.crossmark.show"
+msgstr "Always show"
+
+msgid "plugins.themes.saffron.option.crossmark.hide"
+msgstr "Hide"
+
+msgid "plugins.themes.saffron.option.dimensions"
+msgstr "Dimensions citation count"
+
+msgid "plugins.themes.saffron.option.dimensions.description"
+msgstr "Citation badge from Dimensions on articles that have a DOI."
+
+msgid "plugins.themes.saffron.option.dimensions.show"
+msgstr "Always show, also with zero citations"
+
+msgid "plugins.themes.saffron.option.dimensions.cited"
+msgstr "Only when cited"
+
+msgid "plugins.themes.saffron.option.dimensions.hide"
+msgstr "Hide"
+
+msgid "plugins.themes.saffron.crossmark"
+msgstr "Check for updates via Crossmark"

@@ -2098,6 +2098,30 @@ body.saffron {
 	text-decoration: underline;
 }
 
+/* Crossmark button and Dimensions citation badge */
+.saffron .sf-crossmark {
+	margin: 0.6rem 0 0.7rem;
+	line-height: 1;
+}
+
+.saffron .sf-crossmark[hidden] {
+	display: none;
+}
+
+.saffron .sf-crossmark img {
+	width: 150px;
+	height: auto;
+}
+
+.sf-dimensions {
+	min-width: 0;
+	max-width: 100%;
+}
+
+.saffron .sf-article-tools .sf-dimensions a {
+	font-size: inherit;
+}
+
 /* Share menu */
 .sf-share {
 	position: relative;

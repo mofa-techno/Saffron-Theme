@@ -148,6 +148,20 @@ trait SaffronThemeTrait
             'default' => 'pages',
         ]);
 
+        foreach (['crossmark' => ['auto', 'show', 'hide'], 'dimensions' => ['show', 'cited', 'hide']] as $name => $values) {
+            $choices = [];
+            foreach ($values as $value) {
+                $choices[] = ['value' => $value, 'label' => $t($name . '.' . $value)];
+            }
+            $this->addOption($name, 'FieldOptions', [
+                'type' => 'radio',
+                'label' => $t($name),
+                'description' => $t($name . '.description'),
+                'options' => $choices,
+                'default' => $values[0],
+            ]);
+        }
+
         $textOptions = ['topbarText', 'heroTagline', 'heroInfo', 'cfpTitle'];
         foreach ($textOptions as $name) {
             $this->addOption($name, 'FieldText', [
@@ -327,6 +341,7 @@ trait SaffronThemeTrait
             }
         }
 
+        $badges = $requestedPage === 'article' ? $this->saffronBadges($templateMgr) : null;
         $related = [];
         if ($context && $requestedPage === 'article'
             && $templateMgr->getTemplateVars('article') && $templateMgr->getTemplateVars('publication')) {
@@ -342,6 +357,7 @@ trait SaffronThemeTrait
 
         $templateMgr->assign('saffron', [
             'related' => $related,
+            'badges' => $badges,
             'hasAnnouncements' => $context && $context->getData('enableAnnouncements'),
             'description' => $description,
             'hasIssueCover' => $this->saffronHasCover($issue),
@@ -957,6 +973,37 @@ trait SaffronThemeTrait
             $html .= '<meta property="' . $property . '" content="' . htmlspecialchars($content, ENT_QUOTES, 'UTF-8') . '">' . "\n";
         }
         $templateMgr->addHeader('saffronPreview', $html . '<meta name="twitter:card" content="summary">');
+    }
+
+    /**
+     * Crossmark button and Dimensions citation badge of the article on show.
+     * Both need its DOI; the Crossmark script reads it from a meta tag.
+     *
+     * @return array|null
+     */
+    protected function saffronBadges($templateMgr)
+    {
+        $publication = $templateMgr->getTemplateVars('publication');
+        if (!$templateMgr->getTemplateVars('article') || !$publication) {
+            return null;
+        }
+        $doi = trim((string) $publication->getStoredPubId('doi'));
+        if (!preg_match('/^10\.\d+\/\S+$/', $doi)) {
+            return null;
+        }
+        $crossmark = $this->getOption('crossmark') ?: 'auto';
+        $dimensions = $this->getOption('dimensions') ?: 'show';
+        if ($crossmark !== 'hide') {
+            $templateMgr->addHeader(
+                'saffronCrossmark',
+                '<meta name="dc.identifier" content="doi:' . htmlspecialchars($doi, ENT_QUOTES, 'UTF-8') . '">'
+            );
+        }
+        return [
+            'doi' => $doi,
+            'crossmark' => $crossmark === 'hide' ? '' : $crossmark,
+            'dimensions' => $dimensions === 'hide' ? '' : $dimensions,
+        ];
     }
 
     /** The issues of an archive page, grouped by year, newest year first. */

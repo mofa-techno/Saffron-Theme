@@ -8,6 +8,16 @@
  * @uses $pageFooter string Custom footer content entered in the journal settings
  * @uses $saffron array Data prepared by SaffronThemeTrait::saffronLoadTemplateData()
  *}
+			{* saffron.js moves the badges to the top of the article *}
+			{if $saffron.badges.crossmark|default:false}
+				<div class="sf-crossmark" data-doi="{$saffron.badges.doi|escape}" data-mode="{$saffron.badges.crossmark|escape}" data-label="{translate|escape key="plugins.themes.saffron.crossmark"}" hidden></div>
+			{/if}
+			{if $saffron.badges.dimensions|default:false}
+				<div class="sf-dimensions">
+					<span class="__dimensions_badge_embed__" data-doi="{$saffron.badges.doi|escape}" data-style="small_rectangle"{if $saffron.badges.dimensions == 'cited'} data-hide-zero-citations="true"{/if}></span>
+					<script async src="https://badge.dimensions.ai/badge.js" charset="utf-8"></script>
+				</div>
+			{/if}
 			{if $saffron.related}
 				<section class="sf-related" aria-labelledby="sfRelatedTitle">
 					<h2 class="sf-related__title" id="sfRelatedTitle">{translate key="plugins.themes.saffron.relatedArticles"}</h2>

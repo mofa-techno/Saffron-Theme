@@ -120,6 +120,10 @@
 			tools.appendChild(cite);
 		}
 		tools.appendChild(shareMenu(title.textContent.trim()));
+		var dimensions = document.querySelector('.sf-dimensions');
+		if (dimensions) {
+			tools.appendChild(dimensions);
+		}
 		head.appendChild(tools);
 		main.insertBefore(head, authors ? authors.nextSibling : main.firstChild);
 
@@ -153,6 +157,68 @@
 		}
 		article.insertBefore(side, article.firstChild);
 		article.classList.add('is-arranged');
+		addCrossmark(title);
+	}
+
+	/**
+	 * Crossmark button above the title. In "auto" mode it only appears when
+	 * Crossref holds Crossmark data for this DOI, because without that data
+	 * the button opens a window that has nothing to say about the article.
+	 */
+	function addCrossmark(title) {
+		var box = document.querySelector('.sf-crossmark');
+		if (!box) {
+			return;
+		}
+		title.parentNode.insertBefore(box, title);
+
+		function show() {
+			var logos = 'https://crossmark-cdn.crossref.org/widget/v2.0/logos/';
+			var button = document.createElement('a');
+			button.setAttribute('data-target', 'crossmark');
+			button.setAttribute('role', 'button');
+			button.tabIndex = 0;
+			button.addEventListener('keydown', function (event) {
+				if (event.key === 'Enter' || event.key === ' ') {
+					event.preventDefault();
+					button.click();
+				}
+			});
+			var img = document.createElement('img');
+			img.alt = box.getAttribute('data-label');
+			img.width = 150;
+			img.addEventListener('error', function () {
+				if (img.src.indexOf('Color') !== -1) {
+					img.src = logos + 'CROSSMARK_BW_horizontal.svg';
+				}
+			});
+			img.src = logos + 'CROSSMARK_Color_horizontal.svg';
+			button.appendChild(img);
+			box.appendChild(button);
+			// Crossref asks that its script is loaded from its own server. It
+			// looks for the button as soon as it runs, so it comes after it.
+			var script = document.createElement('script');
+			script.src = 'https://crossmark-cdn.crossref.org/widget/v2.0/widget.js';
+			script.addEventListener('load', function () {
+				box.hidden = false;
+			});
+			document.body.appendChild(script);
+		}
+
+		if (box.getAttribute('data-mode') === 'show') {
+			show();
+		} else if (window.fetch) {
+			fetch('https://api.crossref.org/works/' + encodeURIComponent(box.getAttribute('data-doi')))
+				.then(function (response) {
+					return response.ok ? response.json() : {};
+				})
+				.then(function (data) {
+					if (data.message && data.message['update-policy']) {
+						show();
+					}
+				})
+				.catch(function () {});
+		}
 	}
 
 	/** "Share" menu made of plain links, so no script of those sites is loaded. */
