@@ -38,6 +38,7 @@ Semua pengaturan ada di **Settings > Website > Appearance > Theme** setelah Saff
 | Warna bar menu | Default `#22304A` |
 | Latar banner jurnal | Otomatis (putih jika ada logo), warna utama, atau putih |
 | Daftar artikel terbaru dan paling dibaca | Lima artikel terakhir dan lima artikel yang paling banyak dibaca setahun terakhir, di kolom samping. Data "Paling Dibaca" diperbarui sekali sehari. Bisa diurutkan menurut tanggal atau menurut terbitan, atau disembunyikan |
+| Urutan artikel dalam terbitan | Menurut nomor halaman (default) atau urutan manual di menu Issues |
 | Teks top bar | Baris kecil di bar putih paling atas. Kosong = nama penerbit |
 | Tagline & baris informasi banner | Tampil di sisi kanan banner. Pisahkan beberapa informasi dengan tanda `\|`. Kosong = ISSN otomatis |
 | Call for papers: judul, teks, tautan | Isi kotak call for papers di beranda. Teks boleh HTML sederhana |
