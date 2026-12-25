@@ -2260,6 +2260,47 @@ body.saffron {
 	line-height: 1.6;
 }
 
+/* Related articles */
+.sf-related {
+	margin: 2.5rem 0 0;
+}
+
+.saffron .sf-related__title {
+	margin: 0 0 1rem;
+	padding: 0 0 0.4rem;
+	border-bottom: 1px solid var(--sf-line);
+	font-size: 1.4rem;
+}
+
+.saffron .sf-related ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.saffron .sf-related li {
+	margin: 0 0 0.9rem;
+	padding: 0;
+	font-family: var(--sf-font-text);
+	line-height: 1.5;
+}
+
+.saffron .sf-related a {
+	color: var(--sf-text);
+	text-decoration: none;
+}
+
+.saffron .sf-related a:hover {
+	color: var(--sf-link);
+	text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+	.sf-related {
+		padding-left: 210px;
+	}
+}
+
 /* Left column */
 .sf-article-side {
 	margin: 0 0 1.5rem;

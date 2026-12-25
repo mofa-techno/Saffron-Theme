@@ -22,6 +22,9 @@ trait SaffronThemeTrait
     /** Homepage sections that can be switched on and off. */
     protected $saffronSections = ['features', 'about', 'cfp', 'tiles', 'procedure', 'announcements', 'issue', 'blocks'];
 
+    /** @var array|null Published issues, newest first; see saffronIssuesByAge() */
+    protected $saffronIssues = null;
+
     /** Public pages that show the list of latest articles in the side rail. */
     protected $saffronRailPages = ['', 'index', 'issue', 'article', 'about', 'announcement', 'search', 'catalog'];
 
@@ -128,6 +131,7 @@ trait SaffronThemeTrait
             'description' => $t('latestArticles.description'),
             'options' => [
                 ['value' => 'show', 'label' => $t('latestArticles.show')],
+                ['value' => 'issue', 'label' => $t('latestArticles.issue')],
                 ['value' => 'hide', 'label' => $t('latestArticles.hide')],
             ],
             'default' => 'show',
@@ -287,8 +291,12 @@ trait SaffronThemeTrait
             && in_array($requestedPage, $this->saffronRailPages)
             && $this->getOption('latestArticles') !== 'hide';
         $needsFilledIssue = $isHome && $issue && !$hasIssueArticles && $show['issue'];
-        $newest = $showLatest ? $this->saffronNewestSubmissions($context) : [];
-        $latest = $showLatest ? $this->saffronArticleRows(array_slice($newest, 0, 5)) : [];
+        $latest = [];
+        if ($showLatest) {
+            $latest = $this->saffronArticleRows($this->getOption('latestArticles') === 'issue'
+                ? $this->saffronNewestByIssue($context, 5)
+                : array_slice($this->saffronNewestSubmissions($context), 0, 5));
+        }
         $mostRead = $latest ? $this->saffronArticleRows($this->saffronMostRead($context)) : [];
         $filledIssue = $needsFilledIssue ? $this->saffronFilledIssue($context) : null;
 
@@ -304,7 +312,22 @@ trait SaffronThemeTrait
             }
         }
 
+        $related = [];
+        if ($context && $requestedPage === 'article'
+            && $templateMgr->getTemplateVars('article') && $templateMgr->getTemplateVars('publication')) {
+            $related = $this->saffronRelatedArticles(
+                $context,
+                $templateMgr->getTemplateVars('article'),
+                $templateMgr->getTemplateVars('publication')
+            );
+        }
+        if ($context) {
+            $this->saffronAddPreview($templateMgr, $this->getRequest(), $context, $requestedPage, $description);
+        }
+
         $templateMgr->assign('saffron', [
+            'related' => $related,
+            'hasAnnouncements' => $context && $context->getData('enableAnnouncements'),
             'description' => $description,
             'hasIssueCover' => $this->saffronHasCover($issue),
             'hasIssueArticles' => $hasIssueArticles,
@@ -589,19 +612,7 @@ trait SaffronThemeTrait
             }
         }
 
-        $submissions = [];
-        foreach ($cache['ids'] as $id) {
-            $submission = class_exists('APP\facades\Repo')
-                ? \APP\facades\Repo::submission()->get((int) $id)
-                : \Services::get('submission')->get((int) $id);
-            if ($submission
-                && (int) $submission->getData('contextId') === (int) $contextId
-                && (int) $submission->getData('status') === 3
-                && $submission->getCurrentPublication()) {
-                $submissions[] = $submission;
-            }
-        }
-        return array_slice($submissions, 0, 5);
+        return $this->saffronLoadSubmissions($context, $cache['ids'], 5);
     }
 
     /** Ids of the most viewed submissions; a few extra in case some are withdrawn. */
@@ -629,26 +640,26 @@ trait SaffronThemeTrait
     }
 
     /**
-     * The newest published issue that has articles, for the homepage of a
-     * journal whose current issue is still empty.
+     * All published issues, newest first.
      *
      * Issues are compared by year, volume and number. Publication dates are
      * no guide here: an article added late to an old issue has a recent date.
      *
-     * @return array|null [issue, sections]
+     * @return array
      */
-    protected function saffronFilledIssue($context)
+    protected function saffronIssuesByAge($context)
     {
-        $contextId = $context->getId();
-        $hasRepo = class_exists('APP\facades\Repo');
-        if ($hasRepo) {
+        if ($this->saffronIssues !== null) {
+            return $this->saffronIssues;
+        }
+        if (class_exists('APP\facades\Repo')) {
             $found = \APP\facades\Repo::issue()
                 ->getCollector()
-                ->filterByContextIds([$contextId])
+                ->filterByContextIds([$context->getId()])
                 ->filterByPublished(true)
                 ->getMany();
         } else {
-            $found = \DAORegistry::getDAO('IssueDAO')->getPublishedIssues($contextId)->toArray();
+            $found = \DAORegistry::getDAO('IssueDAO')->getPublishedIssues($context->getId())->toArray();
         }
         $issues = [];
         foreach ($found as $issue) {
@@ -665,17 +676,227 @@ trait SaffronThemeTrait
         usort($issues, function ($a, $b) use ($rank) {
             return $rank($b) <=> $rank($a);
         });
+        return $this->saffronIssues = $issues;
+    }
 
-        foreach ($issues as $issue) {
-            $issueId = (int) $issue->getId();
-            $sections = $hasRepo
-                ? \APP\facades\Repo::submission()->getInSections($issueId, $contextId)
-                : \Services::get('submission')->getInSections($issueId, $contextId);
+    /** The articles of an issue, by section, as OJS prints them. */
+    protected function saffronIssueSections($context, $issue)
+    {
+        $issueId = (int) $issue->getId();
+        return class_exists('APP\facades\Repo')
+            ? \APP\facades\Repo::submission()->getInSections($issueId, $context->getId())
+            : \Services::get('submission')->getInSections($issueId, $context->getId());
+    }
+
+    /**
+     * The newest published issue that has articles, for the homepage of a
+     * journal whose current issue is still empty.
+     *
+     * @return array|null [issue, sections]
+     */
+    protected function saffronFilledIssue($context)
+    {
+        foreach ($this->saffronIssuesByAge($context) as $issue) {
+            $sections = $this->saffronIssueSections($context, $issue);
             if ($this->saffronHasArticles($sections)) {
                 return [$issue, $sections];
             }
         }
         return null;
+    }
+
+    /** Submissions of the newest issues, so late additions to old issues stay out. */
+    protected function saffronNewestByIssue($context, $count)
+    {
+        $submissions = [];
+        foreach ($this->saffronIssuesByAge($context) as $issue) {
+            foreach ($this->saffronIssueSections($context, $issue) as $section) {
+                foreach ($section['articles'] ?? [] as $submission) {
+                    $submissions[] = $submission;
+                    if (count($submissions) >= $count) {
+                        return $submissions;
+                    }
+                }
+            }
+        }
+        return $submissions;
+    }
+
+    /**
+     * Published articles that share the most keywords with this one.
+     *
+     * @return array [path, title] rows
+     */
+    protected function saffronRelatedArticles($context, $article, $publication)
+    {
+        // Leave it to the "recommend" plugins of OJS where they are in use
+        if ($this->saffronPluginEnabled('recommendbysimilarityplugin')) {
+            return [];
+        }
+        $keywords = [];
+        foreach ((array) $publication->getData('keywords') as $list) {
+            foreach ((array) $list as $keyword) {
+                $name = is_array($keyword) ? ($keyword['name'] ?? '') : $keyword;
+                $name = mb_strtolower(trim((string) $name));
+                if ($name !== '') {
+                    $keywords[$name] = true;
+                }
+            }
+        }
+        if (!$keywords) {
+            return [];
+        }
+
+        $db = class_exists('PKP\plugins\Hook')
+            ? 'Illuminate\Support\Facades\DB'
+            : 'Illuminate\Database\Capsule\Manager';
+        $entries = $db::table('submissions as s')
+            ->join('controlled_vocabs as v', 'v.assoc_id', '=', 's.current_publication_id')
+            ->join('controlled_vocab_entries as e', 'e.controlled_vocab_id', '=', 'v.controlled_vocab_id')
+            ->join('controlled_vocab_entry_settings as k', 'k.controlled_vocab_entry_id', '=', 'e.controlled_vocab_entry_id')
+            ->where('s.context_id', '=', $context->getId())
+            ->where('s.status', '=', 3)
+            ->where('s.submission_id', '<>', $article->getId())
+            ->where('v.symbolic', '=', 'submissionKeyword')
+            ->whereIn('k.setting_name', ['submissionKeyword', 'name'])
+            ->select(['s.submission_id', 'k.setting_value'])
+            ->get();
+
+        $shared = [];
+        foreach ($entries as $entry) {
+            $name = mb_strtolower(trim((string) $entry->setting_value));
+            if (isset($keywords[$name])) {
+                $shared[(int) $entry->submission_id][$name] = true;
+            }
+        }
+        $scores = array_map('count', $shared);
+        uksort($scores, function ($a, $b) use ($scores) {
+            return [$scores[$b], $b] <=> [$scores[$a], $a];
+        });
+        return $this->saffronArticleRows($this->saffronLoadSubmissions($context, array_keys($scores), 4));
+    }
+
+    /** Published submissions of this journal by id, in the order given. */
+    protected function saffronLoadSubmissions($context, $ids, $count)
+    {
+        $submissions = [];
+        foreach ($ids as $id) {
+            if (count($submissions) >= $count) {
+                break;
+            }
+            $submission = class_exists('APP\facades\Repo')
+                ? \APP\facades\Repo::submission()->get((int) $id)
+                : \Services::get('submission')->get((int) $id);
+            if ($submission
+                && (int) $submission->getData('contextId') === (int) $context->getId()
+                && (int) $submission->getData('status') === 3
+                && $submission->getCurrentPublication()) {
+                $submissions[] = $submission;
+            }
+        }
+        return $submissions;
+    }
+
+    /** Whether a generic plugin is installed and enabled. */
+    protected function saffronPluginEnabled($name)
+    {
+        $registry = class_exists('PKP\plugins\PluginRegistry') ? 'PKP\plugins\PluginRegistry' : 'PluginRegistry';
+        $plugin = $registry::getPlugin('generic', $name);
+        return $plugin && $plugin->getEnabled();
+    }
+
+    /** URL of an uploaded image of the journal, or '' if the file is missing. */
+    protected function saffronImageUrl($request, $context, $fileName)
+    {
+        if (!$fileName) {
+            return '';
+        }
+        if (class_exists('APP\file\PublicFileManager')) {
+            $manager = new \APP\file\PublicFileManager();
+        } else {
+            import('classes.file.PublicFileManager');
+            $manager = new \PublicFileManager();
+        }
+        $folder = $manager->getContextFilesPath($context->getId());
+        return is_file($folder . '/' . $fileName)
+            ? $request->getBaseUrl() . '/' . $folder . '/' . rawurlencode($fileName)
+            : '';
+    }
+
+    /**
+     * Open Graph tags: the title, text and picture that WhatsApp, Facebook
+     * and others show for a shared link.
+     */
+    protected function saffronAddPreview($templateMgr, $request, $context, $page, $description)
+    {
+        if ($this->saffronPluginEnabled('opengraphplugin')) {
+            return;
+        }
+        $article = $templateMgr->getTemplateVars('article');
+        $publication = $templateMgr->getTemplateVars('publication');
+        $issue = $templateMgr->getTemplateVars('issue');
+        $dispatcher = $request->getDispatcher();
+        $type = 'website';
+        $images = [];
+
+        if ($page === 'article' && $article && $publication) {
+            $type = 'article';
+            $title = $publication->getLocalizedTitle();
+            $text = $publication->getLocalizedData('abstract');
+            $url = $dispatcher->url($request, 'page', null, 'article', 'view', [$article->getBestId()]);
+            $cover = $publication->getLocalizedData('coverImage');
+            $images[] = is_array($cover) ? ($cover['uploadName'] ?? '') : '';
+        } elseif ($page === 'issue' && $issue && $templateMgr->getTemplateVars('publishedSubmissions') !== null) {
+            $title = $issue->getIssueIdentification() . ' | ' . $context->getLocalizedName();
+            $text = $issue->getLocalizedDescription() ?: $context->getLocalizedData('description');
+            $url = $dispatcher->url($request, 'page', null, 'issue', 'view', [$issue->getBestIssueId()]);
+        } elseif ($page === '' || $page === 'index') {
+            $title = $context->getLocalizedName();
+            $text = $description;
+            $url = $dispatcher->url($request, 'page', null, 'index');
+        } else {
+            return;
+        }
+        if ($issue) {
+            $images[] = $issue->getLocalizedCoverImage();
+        }
+        foreach (['journalThumbnail', 'homepageImage', 'pageHeaderLogoImage'] as $name) {
+            $image = $context->getLocalizedData($name);
+            $images[] = is_array($image) ? ($image['uploadName'] ?? '') : '';
+        }
+        $imageUrl = '';
+        foreach ($images as $fileName) {
+            // These services do not show SVG pictures
+            if ($fileName && !preg_match('/\.svg$/i', $fileName)) {
+                $imageUrl = $this->saffronImageUrl($request, $context, $fileName);
+                if ($imageUrl) {
+                    break;
+                }
+            }
+        }
+
+        $plain = function ($html, $length = 0) {
+            $html = preg_replace('/<(\/p|br|\/div|\/li|\/h\d)\b[^>]*>/i', ' ', (string) $html);
+            $text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+            $text = trim(preg_replace('/\s+/u', ' ', $text));
+            if ($length && mb_strlen($text) > $length) {
+                $text = preg_replace('/\s+\S*$/u', '', mb_substr($text, 0, $length)) . '…';
+            }
+            return $text;
+        };
+        $tags = [
+            'og:type' => $type,
+            'og:site_name' => $plain($context->getLocalizedName()),
+            'og:title' => $plain($title),
+            'og:description' => $plain($text, 200),
+            'og:url' => $url,
+            'og:image' => $imageUrl,
+        ];
+        $html = '';
+        foreach (array_filter($tags, 'strlen') as $property => $content) {
+            $html .= '<meta property="' . $property . '" content="' . htmlspecialchars($content, ENT_QUOTES, 'UTF-8') . '">' . "\n";
+        }
+        $templateMgr->addHeader('saffronPreview', $html . '<meta name="twitter:card" content="summary">');
     }
 
     /** The issues of an archive page, grouped by year, newest year first. */

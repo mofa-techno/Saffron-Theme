@@ -37,7 +37,7 @@ Semua pengaturan ada di **Settings > Website > Appearance > Theme** setelah Saff
 | Warna tautan dan tombol | Default `#0B6FAE` |
 | Warna bar menu | Default `#22304A` |
 | Latar banner jurnal | Otomatis (putih jika ada logo), warna utama, atau putih |
-| Daftar artikel terbaru dan paling dibaca | Lima artikel terakhir dan lima artikel yang paling banyak dibaca setahun terakhir, di kolom samping. Data "Paling Dibaca" diperbarui sekali sehari. Bisa disembunyikan |
+| Daftar artikel terbaru dan paling dibaca | Lima artikel terakhir dan lima artikel yang paling banyak dibaca setahun terakhir, di kolom samping. Data "Paling Dibaca" diperbarui sekali sehari. Bisa diurutkan menurut tanggal atau menurut terbitan, atau disembunyikan |
 | Teks top bar | Baris kecil di bar putih paling atas. Kosong = nama penerbit |
 | Tagline & baris informasi banner | Tampil di sisi kanan banner. Pisahkan beberapa informasi dengan tanda `\|`. Kosong = ISSN otomatis |
 | Call for papers: judul, teks, tautan | Isi kotak call for papers di beranda. Teks boleh HTML sederhana |
@@ -68,6 +68,8 @@ Warna lama yang pernah disimpan tetap dipakai. Untuk memakai palet baru, isi ket
 - **Deskripsi jurnal** di bagian "Tentang Jurnal": *Journal > Masthead > Description* (OJS 3.4+: *Journal > Masthead*).
 - **Gambar** di bagian "Tentang Jurnal": *Homepage Image*.
 - **Gambar abstrak** di daftar artikel: *Cover Image* pada publikasi artikel.
+- **Gambar pratinjau** saat tautan dibagikan: *Cover Image* artikel; jika kosong, sampul terbitan, lalu *Journal Thumbnail*.
+- **Artikel Terkait** di halaman artikel: artikel lain dengan kata kunci yang sama.
 - **ISSN, penerbit, email**: pengaturan jurnal (Masthead / Contact).
 - **Footer tambahan** (lisensi, statistik, dll.): *Website > Appearance > Page Footer*.
 - **Blok sidebar** (templat, bahasa, dll.): tampil di kolom samping semua halaman.

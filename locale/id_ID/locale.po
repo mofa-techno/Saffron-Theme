@@ -370,7 +370,7 @@ msgid "plugins.themes.saffron.option.latestArticles.description"
 msgstr "Lima artikel yang paling akhir terbit dan lima yang paling banyak dibaca dalam setahun terakhir, di kolom samping halaman publik."
 
 msgid "plugins.themes.saffron.option.latestArticles.show"
-msgstr "Tampilkan"
+msgstr "Tampilkan, urut menurut tanggal terbit artikel"
 
 msgid "plugins.themes.saffron.option.latestArticles.hide"
 msgstr "Sembunyikan"
@@ -395,3 +395,9 @@ msgstr "Salin tautan"
 
 msgid "plugins.themes.saffron.linkCopied"
 msgstr "Tautan disalin"
+
+msgid "plugins.themes.saffron.relatedArticles"
+msgstr "Artikel Terkait"
+
+msgid "plugins.themes.saffron.option.latestArticles.issue"
+msgstr "Tampilkan, urut menurut terbitan (tanpa artikel susulan terbitan lama)"

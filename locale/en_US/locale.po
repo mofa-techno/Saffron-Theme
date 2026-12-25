@@ -370,7 +370,7 @@ msgid "plugins.themes.saffron.option.latestArticles.description"
 msgstr "The five most recently published articles and the five most read in the past year, in the side rail of public pages."
 
 msgid "plugins.themes.saffron.option.latestArticles.show"
-msgstr "Show"
+msgstr "Show, ordered by publication date"
 
 msgid "plugins.themes.saffron.option.latestArticles.hide"
 msgstr "Hide"
@@ -395,3 +395,9 @@ msgstr "Copy link"
 
 msgid "plugins.themes.saffron.linkCopied"
 msgstr "Link copied"
+
+msgid "plugins.themes.saffron.relatedArticles"
+msgstr "Related Articles"
+
+msgid "plugins.themes.saffron.option.latestArticles.issue"
+msgstr "Show, ordered by issue (leaves out late additions to old issues)"
