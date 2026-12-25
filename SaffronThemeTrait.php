@@ -137,6 +137,17 @@ trait SaffronThemeTrait
             'default' => 'show',
         ]);
 
+        $this->addOption('articleOrder', 'FieldOptions', [
+            'type' => 'radio',
+            'label' => $t('articleOrder'),
+            'description' => $t('articleOrder.description'),
+            'options' => [
+                ['value' => 'pages', 'label' => $t('articleOrder.pages')],
+                ['value' => 'manual', 'label' => $t('articleOrder.manual')],
+            ],
+            'default' => 'pages',
+        ]);
+
         $textOptions = ['topbarText', 'heroTagline', 'heroInfo', 'cfpTitle'];
         foreach ($textOptions as $name) {
             $this->addOption($name, 'FieldText', [
@@ -285,7 +296,11 @@ trait SaffronThemeTrait
 
         $isHome = $context && ($requestedPage === '' || $requestedPage === 'index');
         $issue = $isHome ? $templateMgr->getTemplateVars('issue') : null;
-        $hasIssueArticles = $this->saffronHasArticles($templateMgr->getTemplateVars('publishedSubmissions'));
+        $sectionsOfIssue = $templateMgr->getTemplateVars('publishedSubmissions');
+        $hasIssueArticles = $this->saffronHasArticles($sectionsOfIssue);
+        if ($hasIssueArticles) {
+            $templateMgr->assign('publishedSubmissions', $this->saffronSortByPages($sectionsOfIssue));
+        }
 
         $showLatest = $context
             && in_array($requestedPage, $this->saffronRailPages)
@@ -683,9 +698,54 @@ trait SaffronThemeTrait
     protected function saffronIssueSections($context, $issue)
     {
         $issueId = (int) $issue->getId();
-        return class_exists('APP\facades\Repo')
+        $sections = class_exists('APP\facades\Repo')
             ? \APP\facades\Repo::submission()->getInSections($issueId, $context->getId())
             : \Services::get('submission')->getInSections($issueId, $context->getId());
+        return $this->saffronSortByPages($sections);
+    }
+
+    /**
+     * Order the articles of each section by their first page. Articles without
+     * page numbers keep their order and come last.
+     */
+    protected function saffronSortByPages($sections)
+    {
+        if ($this->getOption('articleOrder') === 'manual') {
+            return $sections;
+        }
+        foreach ($sections as $key => $section) {
+            if (empty($section['articles'])) {
+                continue;
+            }
+            $rows = [];
+            foreach ($section['articles'] as $article) {
+                $publication = $article->getCurrentPublication();
+                $pages = $publication ? (string) $publication->getData('pages') : '';
+                $rows[] = [$this->saffronFirstPage($pages), count($rows), $article];
+            }
+            usort($rows, function ($a, $b) {
+                return [$a[0], $a[1]] <=> [$b[0], $b[1]];
+            });
+            $sections[$key]['articles'] = array_column($rows, 2);
+        }
+        return $sections;
+    }
+
+    /** First page as a sortable number: roman pages, then arabic ones, then none. */
+    protected function saffronFirstPage($pages)
+    {
+        if (preg_match('/^\s*([ivxlc]+)\b/i', $pages, $match)) {
+            $values = ['i' => 1, 'v' => 5, 'x' => 10, 'l' => 50, 'c' => 100];
+            $total = 0;
+            $previous = 0;
+            foreach (array_reverse(str_split(strtolower($match[1]))) as $letter) {
+                $value = $values[$letter];
+                $total += $value < $previous ? -$value : $value;
+                $previous = max($previous, $value);
+            }
+            return $total - 1000000;
+        }
+        return preg_match('/\d+/', $pages, $match) ? (int) $match[0] : PHP_INT_MAX;
     }
 
     /**

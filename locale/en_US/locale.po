@@ -401,3 +401,15 @@ msgstr "Related Articles"
 
 msgid "plugins.themes.saffron.option.latestArticles.issue"
 msgstr "Show, ordered by issue (leaves out late additions to old issues)"
+
+msgid "plugins.themes.saffron.option.articleOrder"
+msgstr "Order of articles in an issue"
+
+msgid "plugins.themes.saffron.option.articleOrder.description"
+msgstr "Applies to issue pages and the homepage. Articles without page numbers come last in their section."
+
+msgid "plugins.themes.saffron.option.articleOrder.pages"
+msgstr "By page number"
+
+msgid "plugins.themes.saffron.option.articleOrder.manual"
+msgstr "As arranged in the Issues menu"

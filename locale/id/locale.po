@@ -401,3 +401,15 @@ msgstr "Artikel Terkait"
 
 msgid "plugins.themes.saffron.option.latestArticles.issue"
 msgstr "Tampilkan, urut menurut terbitan (tanpa artikel susulan terbitan lama)"
+
+msgid "plugins.themes.saffron.option.articleOrder"
+msgstr "Urutan artikel dalam terbitan"
+
+msgid "plugins.themes.saffron.option.articleOrder.description"
+msgstr "Berlaku di halaman terbitan dan beranda. Artikel tanpa nomor halaman tampil paling akhir di bagiannya."
+
+msgid "plugins.themes.saffron.option.articleOrder.pages"
+msgstr "Menurut nomor halaman"
+
+msgid "plugins.themes.saffron.option.articleOrder.manual"
+msgstr "Menurut urutan yang diatur di menu Issues"
