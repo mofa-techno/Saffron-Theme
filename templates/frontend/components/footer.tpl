@@ -8,6 +8,16 @@
  * @uses $pageFooter string Custom footer content entered in the journal settings
  * @uses $saffron array Data prepared by SaffronThemeTrait::saffronLoadTemplateData()
  *}
+			{if $saffron.related}
+				<section class="sf-related" aria-labelledby="sfRelatedTitle">
+					<h2 class="sf-related__title" id="sfRelatedTitle">{translate key="plugins.themes.saffron.relatedArticles"}</h2>
+					<ul>
+						{foreach from=$saffron.related item=row}
+							<li><a href="{url page="article" op="view" path=$row.path}">{$row.title|strip_unsafe_html}</a></li>
+						{/foreach}
+					</ul>
+				</section>
+			{/if}
 			</div><!-- pkp_structure_main -->
 
 			{* Side rail: the theme's own cards on the homepage, then the OJS sidebar blocks *}
@@ -53,7 +63,7 @@
 								<ul>
 									<li><a href="{url page="about" op=$saffron.teamOp}">{translate key="plugins.themes.saffron.link.editorialTeam"}</a></li>
 									<li><a href="{url page="issue" op="archive"}">{translate key="plugins.themes.saffron.link.archives"}</a></li>
-									<li><a href="{url page="announcement"}">{translate key="plugins.themes.saffron.link.announcements"}</a></li>
+									{if $saffron.hasAnnouncements}<li><a href="{url page="announcement"}">{translate key="plugins.themes.saffron.link.announcements"}</a></li>{/if}
 									<li><a href="{url page="about" op="contact"}">{translate key="plugins.themes.saffron.link.contact"}</a></li>
 								</ul>
 							</nav>
@@ -120,7 +130,7 @@
 								<li><a href="{url page="about" op=$saffron.teamOp}">{translate key="plugins.themes.saffron.link.editorialTeam"}</a></li>
 								<li><a href="{url page="issue" op="current"}">{translate key="plugins.themes.saffron.link.currentIssue"}</a></li>
 								<li><a href="{url page="issue" op="archive"}">{translate key="plugins.themes.saffron.link.archives"}</a></li>
-								<li><a href="{url page="announcement"}">{translate key="plugins.themes.saffron.link.announcements"}</a></li>
+								{if $saffron.hasAnnouncements}<li><a href="{url page="announcement"}">{translate key="plugins.themes.saffron.link.announcements"}</a></li>{/if}
 							</ul>
 						</div>
 						<div class="sf-footer__col">
