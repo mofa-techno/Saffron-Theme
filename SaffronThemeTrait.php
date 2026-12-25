@@ -287,10 +287,10 @@ trait SaffronThemeTrait
             && in_array($requestedPage, $this->saffronRailPages)
             && $this->getOption('latestArticles') !== 'hide';
         $needsFilledIssue = $isHome && $issue && !$hasIssueArticles && $show['issue'];
-        $newest = $showLatest || $needsFilledIssue ? $this->saffronNewestSubmissions($context) : [];
+        $newest = $showLatest ? $this->saffronNewestSubmissions($context) : [];
         $latest = $showLatest ? $this->saffronArticleRows(array_slice($newest, 0, 5)) : [];
         $mostRead = $latest ? $this->saffronArticleRows($this->saffronMostRead($context)) : [];
-        $filledIssue = $needsFilledIssue ? $this->saffronFilledIssue($context, $newest) : null;
+        $filledIssue = $needsFilledIssue ? $this->saffronFilledIssue($context) : null;
 
         $issues = $requestedPage === 'issue' ? $templateMgr->getTemplateVars('issues') : null;
 
@@ -632,25 +632,46 @@ trait SaffronThemeTrait
      * The newest published issue that has articles, for the homepage of a
      * journal whose current issue is still empty.
      *
+     * Issues are compared by year, volume and number. Publication dates are
+     * no guide here: an article added late to an old issue has a recent date.
+     *
      * @return array|null [issue, sections]
      */
-    protected function saffronFilledIssue($context, $submissions)
+    protected function saffronFilledIssue($context)
     {
-        $tried = [];
-        foreach ($submissions as $submission) {
-            $issueId = (int) $submission->getCurrentPublication()->getData('issueId');
-            if (!$issueId || isset($tried[$issueId])) {
-                continue;
-            }
-            $tried[$issueId] = true;
-            if (class_exists('APP\facades\Repo')) {
-                $issue = \APP\facades\Repo::issue()->get($issueId);
-                $sections = \APP\facades\Repo::submission()->getInSections($issueId, $context->getId());
-            } else {
-                $issue = \DAORegistry::getDAO('IssueDAO')->getById($issueId, $context->getId());
-                $sections = \Services::get('submission')->getInSections($issueId, $context->getId());
-            }
-            if ($issue && $issue->getPublished() && $this->saffronHasArticles($sections)) {
+        $contextId = $context->getId();
+        $hasRepo = class_exists('APP\facades\Repo');
+        if ($hasRepo) {
+            $found = \APP\facades\Repo::issue()
+                ->getCollector()
+                ->filterByContextIds([$contextId])
+                ->filterByPublished(true)
+                ->getMany();
+        } else {
+            $found = \DAORegistry::getDAO('IssueDAO')->getPublishedIssues($contextId)->toArray();
+        }
+        $issues = [];
+        foreach ($found as $issue) {
+            $issues[] = $issue;
+        }
+        $rank = function ($issue) {
+            return [
+                (int) ($issue->getYear() ?: substr((string) $issue->getDatePublished(), 0, 4)),
+                (int) $issue->getVolume(),
+                (int) $issue->getNumber(),
+                (string) $issue->getDatePublished(),
+            ];
+        };
+        usort($issues, function ($a, $b) use ($rank) {
+            return $rank($b) <=> $rank($a);
+        });
+
+        foreach ($issues as $issue) {
+            $issueId = (int) $issue->getId();
+            $sections = $hasRepo
+                ? \APP\facades\Repo::submission()->getInSections($issueId, $contextId)
+                : \Services::get('submission')->getInSections($issueId, $contextId);
+            if ($this->saffronHasArticles($sections)) {
                 return [$issue, $sections];
             }
         }
